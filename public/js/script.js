@@ -1,0 +1,7 @@
+/*
+  Shane Carwash
+  Browser JavaScript
+
+  Interactive features will be added after the HTML and CSS foundations
+  are in place.
+*/
