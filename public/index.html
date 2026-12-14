@@ -3,66 +3,177 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Shane Carwash services and appointment information.">
-    <title>Shane Carwash</title>
+    <meta name="description" content="Shane Carwash services, prices and bookings.">
+    <title>TariQ Carwash</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <header>
+    <header id="site-header">
         <nav aria-label="Main navigation">
-            <a href="#home">Shane Carwash</a>
-            <ul>
+            <a href="#home" class="brand">
+                <!-- Small water-drop icon drawn with SVG, so no image file is needed -->
+                <svg class="brand-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5C12 2.5 5 10.2 5 15a7 7 0 0 0 14 0c0-4.8-7-12.5-7-12.5z"/></svg>
+                <span>TariQ Carwash</span>
+            </a>
+
+            <!-- Menu button: only visible on phones. JavaScript (feature 8) opens and closes the menu -->
+            <button type="button" id="menu-toggle" class="menu-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Open menu">
+                <span></span><span></span><span></span>
+            </button>
+
+            <ul id="nav-menu" class="nav-menu">
                 <li><a href="#home">Home</a></li>
                 <li><a href="#services">Services</a></li>
+                <li><a href="#prices">Prices</a></li>
                 <li><a href="#contact">Contact</a></li>
+                <li><a href="#prices" class="nav-cta">Book Now</a></li>
             </ul>
         </nav>
     </header>
 
     <main>
         <section id="home">
-            <h1>Welcome to Shane Carwash</h1>
+            <h1>Welcome to TariQ Carwash</h1>
             <p>Professional vehicle cleaning and care.</p>
+            <!-- JavaScript (feature 2) writes "Open now" or "Closed now" in here -->
+            <p id="open-status" class="open-status"></p>
+            <div class="hero-actions">
+                <a href="#prices" class="hero-button hero-button-primary">View prices</a>
+                <a href="#contact" class="hero-button hero-button-outline">Contact us</a>
+            </div>
         </section>
 
         <section id="services">
             <h2>Our Services</h2>
-            <article>
+
+            <article class="body-wash">
                 <h3>Body Wash</h3>
                 <p>Professional exterior vehicle cleaning.</p>
             </article>
-            <article>
+
+            <article class="engine-wash">
                 <h3>Engine Wash</h3>
                 <p>Careful and detailed engine bay cleaning.</p>
             </article>
-            <article>
+
+            <article class="vacuum-cleaning">
                 <h3>Vacuum Cleaning</h3>
                 <p>Interior dust and dirt removal.</p>
             </article>
-            <article>
+
+            <article class="polishing-buffing">
                 <h3>Polishing &amp; Buffing</h3>
                 <p>Restore your vehicle's exterior shine.</p>
             </article>
-            <article>
+
+            <article class="carpet-cleaning">
                 <h3>Carpet Cleaning</h3>
                 <p>Deep cleaning of your vehicle's carpets and upholstery.</p>
             </article>
-            <article>
+            
+            <article class="leather-cleaning">
                 <h3>Leather Cleaning</h3>
                 <p>Cleaning and care for leather seats and interiors.</p>
             </article>
+
+        </section>
+
+        <!-- NEW: prices and total calculator.
+             The empty <div>s below are filled in by JavaScript (feature 6)
+             using the prices written at the top of script.js. -->
+        <section id="prices">
+            <h2>Prices</h2>
+            <p class="section-intro">Choose your vehicle type, then pick a package or individual services to see your total.</p>
+
+            <fieldset class="vehicle-picker">
+                <legend>Your vehicle</legend>
+                <div id="vehicle-options" class="vehicle-options"></div>
+            </fieldset>
+
+            <h3 class="price-heading">Packages</h3>
+            <div id="package-list" class="package-list"></div>
+
+            <h3 class="price-heading">Individual services</h3>
+            <div id="service-list" class="service-list"></div>
+
+            <div class="total-bar">
+                <div class="total-text">
+                    <span class="total-label">Your total</span>
+                    <strong id="total" class="total-amount">KES 0</strong>
+                    <span id="selection-summary" class="selection-summary">Nothing selected yet</span>
+                </div>
+                <a href="#contact" class="total-button">Book these services</a>
+            </div>
         </section>
 
         <section id="contact">
             <h2>Contact</h2>
-            <p>Business contact details will be added after they are confirmed.</p>
+            <p>Get in touch with us for any inquiries or to schedule an appointment.</p>
+
+            <!-- Booking form. JavaScript (feature 5) checks it and sends it to WhatsApp -->
+            <form id="booking-form" novalidate>
+                <div class="form-row">
+                    <span class="form-label">Your selection</span>
+                    <!-- JavaScript copies the choices from the Prices section into here -->
+                    <div id="booking-summary" class="booking-summary" tabindex="-1"></div>
+                </div>
+
+                <div class="form-row">
+                    <label for="name">Your name</label>
+                    <input type="text" id="name" autocomplete="name" required>
+                </div>
+
+                <div class="form-row">
+                    <label for="phone">Phone number</label>
+                    <input type="tel" id="phone" placeholder="Your Phone Number" autocomplete="tel" required>
+                </div>
+
+                <div class="form-row-split">
+                    <div class="form-row">
+                        <label for="date">Date</label>
+                        <input type="date" id="date" required>
+                    </div>
+                    <div class="form-row">
+                        <label for="time">Time (optional)</label>
+                        <input type="time" id="time">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <label for="notes">Notes (optional)</label>
+                    <textarea id="notes" rows="3" placeholder="Car model, number plate, anything we should know"></textarea>
+                </div>
+
+                <p id="form-message" class="form-message" role="status"></p>
+
+                <button type="submit">Book on WhatsApp</button>
+            </form>
+
+            <!-- NEW: M-Pesa details. Change the till number and name here.
+                 JavaScript (feature 7) makes the Copy button work. -->
+            <div class="mpesa-card">
+                <h3>Pay with M-Pesa</h3>
+                <p>Lipa na M-Pesa, Buy Goods and Services</p>
+                <div class="mpesa-row">
+                    <span class="mpesa-label">Till number</span>
+                    <strong id="mpesa-number" class="mpesa-number">8085704</strong>
+                    <button type="button" id="copy-mpesa" class="copy-button">Copy</button>
+                </div>
+                <p>The name shown on your phone will be <strong>TariQCarwash</strong>.</p>
+                <span id="copy-status" class="visually-hidden" role="status"></span>
+            </div>
         </section>
     </main>
 
+    <!-- Back-to-top button. JavaScript (feature 4) shows it after you scroll down -->
+    <button id="back-to-top" class="back-to-top" type="button" aria-label="Back to top">&uarr;</button>
+
     <footer>
-        <p>&copy; 2026 Shane Carwash. All rights reserved.</p>
+        <!-- JavaScript (feature 1) puts the current year inside this span -->
+        <p>&copy; <span id="year">2026</span> TariQ Carwash. All rights reserved.</p>
     </footer>
 
+    <!-- JavaScript goes last. "defer" means: wait until all the HTML above is loaded, then run. -->
     <script src="js/script.js" defer></script>
 </body>
 </html>

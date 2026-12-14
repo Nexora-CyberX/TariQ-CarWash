@@ -36,7 +36,9 @@ The frontend is built first. Backend and database folders will be introduced whe
 
 ## Current status
 
-Project foundation. The existing starter HTML is being reviewed before it is moved into `public/index.html`.
+The frontend homepage is in place with a responsive navigation menu, image-led hero section, service cards, vehicle-based price calculator, WhatsApp booking form, M-Pesa till-number copy button, opening-hours status and back-to-top control.
+
+The hero photograph is stored locally at `public/images/carwash-hero.webp`. The project continues to use plain HTML, CSS and browser JavaScript without a frontend framework.
 
 ## Local development
 
@@ -48,6 +50,7 @@ After cloning the repository, open the project folder in Visual Studio Code. Dur
 public/
   css/
   images/
+    carwash-hero.webp
   icons/
   js/
 docs/

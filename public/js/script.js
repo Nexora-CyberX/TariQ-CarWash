@@ -1,7 +1,528 @@
-/*
-  Shane Carwash
-  Browser JavaScript
+/* =========================================================
+   Shane Carwash - script.js
 
-  Interactive features will be added after the HTML and CSS foundations
-  are in place.
-*/
+   Every feature in this file follows the same 3 steps:
+     1. FIND an element on the page    -> document.getElementById(...) / querySelector(...)
+     2. LISTEN for something to happen -> addEventListener('click' / 'change' / 'submit', ...)
+     3. CHANGE the page                -> .textContent, .classList, .innerHTML
+
+   This file is loaded with "defer" in index.html, so all the
+   HTML already exists by the time this code runs.
+
+   Note: "() => { ... }" is just a short way of writing a function.
+   ========================================================= */
+
+
+/* =========================================================
+   SETTINGS: change these to match your business
+   ========================================================= */
+
+// Your WhatsApp number: 254 + your number WITHOUT the first 0. No "+" and no spaces.
+// Example: 0712 345 678 becomes '254712345678'
+const WHATSAPP_NUMBER = '254792282547';
+
+// Opening hours on a 24-hour clock, whole hours only (7 = 7 AM, 19 = 7 PM).
+// 0 = Sunday, 1 = Monday ... 6 = Saturday. Write null for a day you are closed.
+const OPENING_HOURS = {
+    0: { open: 9, close: 17 },   // Sunday
+    1: { open: 7, close: 19 },   // Monday
+    2: { open: 7, close: 19 },   // Tuesday
+    3: { open: 7, close: 19 },   // Wednesday
+    4: { open: 7, close: 19 },   // Thursday
+    5: { open: 7, close: 19 },   // Friday
+    6: { open: 7, close: 19 }    // Saturday
+};
+
+// Vehicle types. The "id" is a short code; the "label" is what customers see.
+const VEHICLES = [
+    { id: 'saloon', label: 'Saloon / hatchback' },
+    { id: 'suv',    label: 'SUV / pickup' },
+    { id: 'van',    label: 'Van / matatu' }
+];
+
+// Every service with its price (in KES) for each vehicle type.
+// THESE ARE EXAMPLE PRICES. Change them to your real prices.
+const SERVICES = [
+    { id: 'body',    name: 'Body Wash',           prices: { saloon: 300,  suv: 400,  van: 500 } },
+    { id: 'engine',  name: 'Engine Wash',         prices: { saloon: 500,  suv: 600,  van: 800 } },
+    { id: 'vacuum',  name: 'Vacuum Cleaning',     prices: { saloon: 200,  suv: 300,  van: 400 } },
+    { id: 'polish',  name: 'Polishing & Buffing', prices: { saloon: 1500, suv: 2000, van: 2500 } },
+    { id: 'carpet',  name: 'Carpet Cleaning',     prices: { saloon: 1000, suv: 1500, van: 2000 } },
+    { id: 'leather', name: 'Leather Cleaning',    prices: { saloon: 1500, suv: 2000, van: 2500 } }
+];
+
+// Packages: which services they include and the discount they give.
+// 0.10 means 10% off the normal price of those services.
+// The package price is worked out automatically, so you only change
+// service prices above and the packages update themselves.
+const PACKAGES = [
+    { id: 'quick',    name: 'Quick Clean',      includes: ['body', 'vacuum'],                        discount: 0.10 },
+    { id: 'full',     name: 'Full Clean',       includes: ['body', 'vacuum', 'engine', 'carpet'],    discount: 0.15 },
+    { id: 'showroom', name: 'Showroom Finish',  includes: ['body', 'vacuum', 'engine', 'carpet', 'polish', 'leather'], discount: 0.20 }
+];
+
+const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+
+/* =========================================================
+   1. FOOTER YEAR
+   Puts the current year in the footer so you never edit it by hand.
+   ========================================================= */
+const yearEl = document.getElementById('year');
+
+if (yearEl) {
+    yearEl.textContent = new Date().getFullYear();
+}
+
+
+/* =========================================================
+   2. OPEN / CLOSED BADGE (in the red hero section)
+   Reads the visitor's clock and compares it with OPENING_HOURS.
+   ========================================================= */
+const openStatus = document.getElementById('open-status');
+
+// Turns 19 into "7:00 PM"
+function formatHour(hour) {
+    const suffix = hour >= 12 ? 'PM' : 'AM';
+    const hour12 = hour % 12 || 12;
+    return hour12 + ':00 ' + suffix;
+}
+
+// Looks ahead day by day to find the next day you are open
+function nextOpening(now) {
+    for (let i = 1; i <= 7; i++) {
+        const day = (now.getDay() + i) % 7;
+        const hours = OPENING_HOURS[day];
+        if (hours) {
+            const when = i === 1 ? 'tomorrow' : DAY_NAMES[day];
+            return 'opens ' + when + ' at ' + formatHour(hours.open);
+        }
+    }
+    return 'check back soon';
+}
+
+function updateOpenStatus() {
+    const now = new Date();
+    const today = OPENING_HOURS[now.getDay()];
+    const currentHour = now.getHours() + now.getMinutes() / 60;
+    const isOpen = Boolean(today) && currentHour >= today.open && currentHour < today.close;
+
+    if (isOpen) {
+        openStatus.textContent = 'Open now, until ' + formatHour(today.close);
+    } else if (today && currentHour < today.open) {
+        openStatus.textContent = 'Closed now, opens today at ' + formatHour(today.open);
+    } else {
+        openStatus.textContent = 'Closed now, ' + nextOpening(now);
+    }
+
+    openStatus.classList.toggle('is-open', isOpen);
+    openStatus.classList.toggle('is-closed', !isOpen);
+}
+
+if (openStatus) {
+    updateOpenStatus();
+    setInterval(updateOpenStatus, 60000); // check again every 60 seconds
+}
+
+
+/* =========================================================
+   3. HIGHLIGHT THE CURRENT SECTION IN THE MENU
+   ========================================================= */
+const navLinks = document.querySelectorAll('nav li a:not(.nav-cta)'); // the Book Now button is not a section link
+const sections = document.querySelectorAll('main section');
+
+function setActiveLink(sectionId) {
+    navLinks.forEach((link) => {
+        const isMatch = link.getAttribute('href') === '#' + sectionId;
+        link.classList.toggle('active', isMatch);
+        if (isMatch) {
+            link.setAttribute('aria-current', 'true');
+        } else {
+            link.removeAttribute('aria-current');
+        }
+    });
+
+    // Lets CSS move the back-to-top button up so it doesn't cover the total bar
+    document.body.classList.toggle('in-prices', sectionId === 'prices');
+}
+
+const sectionObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+            setActiveLink(entry.target.id);
+        }
+    });
+}, { rootMargin: '-45% 0px -50% 0px' });
+
+sections.forEach((section) => sectionObserver.observe(section));
+
+
+/* =========================================================
+   4. BACK-TO-TOP BUTTON
+   ========================================================= */
+const backToTop = document.getElementById('back-to-top');
+
+if (backToTop) {
+    window.addEventListener('scroll', () => {
+        backToTop.classList.toggle('show', window.scrollY > 400);
+    }, { passive: true });
+
+    backToTop.addEventListener('click', () => {
+        window.scrollTo({ top: 0 });
+    });
+}
+
+
+/* =========================================================
+   6. PRICE CALCULATOR
+   (Comes before feature 5 because the booking form uses it.)
+
+   "state" remembers what the customer has chosen. Whenever they
+   change something, we update "state" and then call updatePrices(),
+   which redraws every price, tick and total from that state.
+   ========================================================= */
+const state = {
+    vehicle: VEHICLES[0].id,  // starts on the first vehicle type
+    packageId: null,          // no package chosen yet
+    extras: new Set()         // individual services ticked (a Set is a list with no repeats)
+};
+
+// Small helper functions
+function formatKES(amount) {
+    return 'KES ' + amount.toLocaleString('en-KE');
+}
+
+function findService(id) {
+    return SERVICES.find((service) => service.id === id);
+}
+
+function findPackage(id) {
+    return PACKAGES.find((pkg) => pkg.id === id);
+}
+
+function servicePrice(id) {
+    return findService(id).prices[state.vehicle];
+}
+
+// Normal price of everything in the package
+function packageFullPrice(pkg) {
+    return pkg.includes.reduce((sum, id) => sum + servicePrice(id), 0);
+}
+
+// Discounted price, rounded to the nearest 50 shillings
+function packagePrice(pkg) {
+    const discounted = packageFullPrice(pkg) * (1 - pkg.discount);
+    return Math.round(discounted / 50) * 50;
+}
+
+// Works out what is chosen and the total. Used by the total bar,
+// the booking form and the WhatsApp message.
+function getSelection() {
+    const pkg = state.packageId ? findPackage(state.packageId) : null;
+    const items = [];
+    let total = 0;
+
+    if (pkg) {
+        items.push(pkg.name + ' package');
+        total += packagePrice(pkg);
+    }
+    state.extras.forEach((id) => {
+        items.push(findService(id).name);
+        total += servicePrice(id);
+    });
+
+    const vehicle = VEHICLES.find((v) => v.id === state.vehicle);
+    return { items: items, total: total, vehicleLabel: vehicle.label };
+}
+
+const vehicleOptions = document.getElementById('vehicle-options');
+const packageList = document.getElementById('package-list');
+const serviceList = document.getElementById('service-list');
+const totalEl = document.getElementById('total');
+const selectionSummary = document.getElementById('selection-summary');
+const bookingSummary = document.getElementById('booking-summary');
+
+// Builds the buttons and checkboxes ONCE from the data at the top.
+// Later we only update their text, so keyboard focus is never lost.
+function buildPriceList() {
+    // .map() turns each item in the list into a piece of HTML; .join('') glues them together
+    vehicleOptions.innerHTML = VEHICLES.map((vehicle, index) => `
+        <label class="vehicle-option">
+            <input type="radio" name="vehicle" value="${vehicle.id}" ${index === 0 ? 'checked' : ''}>
+            <span>${vehicle.label}</span>
+        </label>
+    `).join('');
+
+    packageList.innerHTML = PACKAGES.map((pkg) => `
+        <button type="button" class="package-card" data-package="${pkg.id}" aria-pressed="false">
+            <span class="package-name">${pkg.name}</span>
+            <span class="package-includes">${pkg.includes.map((id) => findService(id).name).join(', ')}</span>
+            <span class="package-price"></span>
+            <span class="package-save"></span>
+        </button>
+    `).join('');
+
+    serviceList.innerHTML = SERVICES.map((service) => `
+        <label class="service-option">
+            <input type="checkbox" value="${service.id}">
+            <span class="service-name">${service.name}</span>
+            <span class="service-price"></span>
+        </label>
+    `).join('');
+}
+
+// Redraws prices, ticks and totals from "state"
+function updatePrices() {
+    const pkg = state.packageId ? findPackage(state.packageId) : null;
+    const included = pkg ? pkg.includes : [];
+
+    // If a package already covers a ticked service, untick it as an extra
+    included.forEach((id) => state.extras.delete(id));
+
+    // Package cards: price, saving and whether it is selected
+    packageList.querySelectorAll('.package-card').forEach((card) => {
+        const cardPackage = findPackage(card.dataset.package);
+        const saving = packageFullPrice(cardPackage) - packagePrice(cardPackage);
+        card.querySelector('.package-price').textContent = formatKES(packagePrice(cardPackage));
+        card.querySelector('.package-save').textContent = 'Save ' + formatKES(saving);
+        card.setAttribute('aria-pressed', String(card.dataset.package === state.packageId));
+    });
+
+    // Service checkboxes: price, or "Included" if the package covers it
+    serviceList.querySelectorAll('.service-option').forEach((row) => {
+        const checkbox = row.querySelector('input');
+        const id = checkbox.value;
+        const isIncluded = included.includes(id);
+
+        checkbox.checked = isIncluded || state.extras.has(id);
+        checkbox.disabled = isIncluded;
+        row.classList.toggle('is-included', isIncluded);
+        row.querySelector('.service-price').textContent = isIncluded ? 'Included' : formatKES(servicePrice(id));
+    });
+
+    // Total bar
+    const selection = getSelection();
+    totalEl.textContent = formatKES(selection.total);
+    selectionSummary.textContent = selection.items.length
+        ? selection.items.join(' + ')
+        : 'Nothing selected yet';
+
+    // Booking form summary
+    if (bookingSummary) {
+        bookingSummary.removeAttribute('aria-invalid');
+        if (selection.items.length) {
+            bookingSummary.innerHTML =
+                '<strong>' + selection.vehicleLabel + ':</strong> ' + selection.items.join(' + ') +
+                '<br>Estimated total: <strong>' + formatKES(selection.total) + '</strong>' +
+                ' <a href="#prices">Change</a>';
+        } else {
+            bookingSummary.innerHTML = 'No services chosen yet. <a href="#prices">Choose services</a>';
+        }
+    }
+}
+
+if (vehicleOptions && packageList && serviceList) {
+    buildPriceList();
+
+    // Vehicle changed
+    vehicleOptions.addEventListener('change', (event) => {
+        state.vehicle = event.target.value;
+        updatePrices();
+    });
+
+    // Package clicked. Clicking the chosen package again removes it.
+    // "closest" finds the card even if the click landed on text inside it.
+    packageList.addEventListener('click', (event) => {
+        const card = event.target.closest('.package-card');
+        if (!card) return;
+        const id = card.dataset.package;
+        state.packageId = state.packageId === id ? null : id;
+        updatePrices();
+    });
+
+    // A service ticked or unticked
+    serviceList.addEventListener('change', (event) => {
+        const id = event.target.value;
+        if (event.target.checked) {
+            state.extras.add(id);
+        } else {
+            state.extras.delete(id);
+        }
+        updatePrices();
+    });
+
+    updatePrices(); // draw everything the first time
+}
+
+
+/* =========================================================
+   5. BOOKING FORM -> WHATSAPP
+   Checks the form, then opens WhatsApp with the booking already
+   typed out, including the services and total from the calculator.
+   ========================================================= */
+const form = document.getElementById('booking-form');
+
+// Turns a date into "2026-12-10", the format a date input understands
+function toInputDate(date) {
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return date.getFullYear() + '-' + month + '-' + day;
+}
+
+if (form) {
+    const nameInput = document.getElementById('name');
+    const phoneInput = document.getElementById('phone');
+    const dateInput = document.getElementById('date');
+    const timeInput = document.getElementById('time');
+    const notesInput = document.getElementById('notes');
+    const formMessage = document.getElementById('form-message');
+
+    dateInput.min = toInputDate(new Date());
+
+    function showError(text, field) {
+        formMessage.textContent = text;
+        formMessage.className = 'form-message error';
+        field.setAttribute('aria-invalid', 'true');
+        field.focus();
+    }
+
+    function showSuccess(text) {
+        formMessage.textContent = text;
+        formMessage.className = 'form-message success';
+    }
+
+    form.addEventListener('input', (event) => {
+        event.target.removeAttribute('aria-invalid');
+    });
+
+    form.addEventListener('submit', (event) => {
+        event.preventDefault();
+
+        const selection = getSelection();
+        const name = nameInput.value.trim();
+        const phone = phoneInput.value.replace(/\s+/g, '');
+        const date = dateInput.value;
+        const time = timeInput.value;
+        const notes = notesInput.value.trim();
+
+        if (selection.items.length === 0) {
+            return showError('Choose at least one service or package in the Prices section.', bookingSummary);
+        }
+        if (name.length < 2) {
+            return showError('Enter your name.', nameInput);
+        }
+        if (!/^(?:\+?254|0)[17]\d{8}$/.test(phone)) {
+            return showError('Enter a valid phone number, for example 0712 345 678.', phoneInput);
+        }
+        if (!date) {
+            return showError('Pick a date for your booking.', dateInput);
+        }
+        if (date < dateInput.min) {
+            return showError('That date has passed. Pick today or a later date.', dateInput);
+        }
+
+        const lines = [
+            'Hello Shane Carwash, I would like to book a service.',
+            '',
+            'Name: ' + name,
+            'Phone: ' + phone,
+            'Vehicle: ' + selection.vehicleLabel,
+            'Services: ' + selection.items.join(' + '),
+            'Estimated total: ' + formatKES(selection.total),
+            'Date: ' + date + (time ? ' at ' + time : '')
+        ];
+        if (notes) {
+            lines.push('Notes: ' + notes);
+        }
+
+        const url = 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(lines.join('\n'));
+        window.open(url, '_blank', 'noopener');
+
+        showSuccess('WhatsApp has opened with your booking, ' + name + '. Press Send to confirm.');
+        form.reset();
+    });
+}
+
+
+/* =========================================================
+   7. COPY THE M-PESA TILL NUMBER
+   One tap copies the number, so customers can paste it into M-Pesa
+   without typing mistakes.
+   ========================================================= */
+const copyButton = document.getElementById('copy-mpesa');
+const mpesaNumber = document.getElementById('mpesa-number');
+const copyStatus = document.getElementById('copy-status');
+
+// Older way of copying, used if the browser doesn't support the newer one
+function copyFallback(text) {
+    const temp = document.createElement('textarea');
+    temp.value = text;
+    document.body.appendChild(temp);
+    temp.select();
+    const worked = document.execCommand('copy');
+    temp.remove();
+    return worked;
+}
+
+if (copyButton && mpesaNumber) {
+    copyButton.addEventListener('click', async () => {
+        const number = mpesaNumber.textContent.trim();
+        let copied = false;
+
+        try {
+            // "await" waits for the copy to finish before moving on
+            await navigator.clipboard.writeText(number);
+            copied = true;
+        } catch (error) {
+            copied = copyFallback(number);
+        }
+
+        copyButton.textContent = copied ? 'Copied' : 'Copy failed';
+        copyStatus.textContent = copied ? 'Till number copied' : 'Could not copy. Select the number and copy it yourself.';
+
+        // Put the button text back after 2 seconds
+        setTimeout(() => {
+            copyButton.textContent = 'Copy';
+            copyStatus.textContent = '';
+        }, 2000);
+    });
+}
+
+
+/* =========================================================
+   8. NAVIGATION: PHONE MENU AND SCROLL EFFECT
+   - The menu button opens and closes the menu on phones.
+   - The header gets a "scrolled" class once you scroll down,
+     and CSS uses it to add a stronger shadow and a slimmer bar.
+   ========================================================= */
+const siteHeader = document.getElementById('site-header');
+const menuToggle = document.getElementById('menu-toggle');
+const navMenu = document.getElementById('nav-menu');
+
+function setMenu(isOpen) {
+    navMenu.classList.toggle('open', isOpen);
+    menuToggle.setAttribute('aria-expanded', String(isOpen));
+    menuToggle.setAttribute('aria-label', isOpen ? 'Close menu' : 'Open menu');
+}
+
+if (menuToggle && navMenu) {
+    menuToggle.addEventListener('click', () => {
+        setMenu(!navMenu.classList.contains('open'));
+    });
+
+    // Close the menu after a link is tapped
+    navMenu.addEventListener('click', (event) => {
+        if (event.target.closest('a')) setMenu(false);
+    });
+
+    // Close the menu with the Escape key
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') setMenu(false);
+    });
+}
+
+if (siteHeader) {
+    window.addEventListener('scroll', () => {
+        siteHeader.classList.toggle('scrolled', window.scrollY > 20);
+    }, { passive: true });
+}

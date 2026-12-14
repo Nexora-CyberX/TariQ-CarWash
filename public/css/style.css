@@ -1,7 +1,1147 @@
-/*
-  Shane Carwash
-  Main stylesheet
+:root {
+    --red: #d62828;
+    --red-dark: #ad1f24;
+    --charcoal: #202124;
+    --charcoal-soft: #303238;
+    --white: #ffffff;
+    --off-white: #f5f6f7;
+    --text: #292b30;
+    --muted: #6b7078;
+    --border: #e5e7eb;
+    --green: #16a34a;
+    --shadow: 0 12px 30px rgba(25, 28, 32, 0.08);
+    --radius: 14px;
+    --content-width: 1120px;
+}
 
-  CSS will be added in the styling phase after the HTML structure
-  and visual direction have been reviewed.
-*/
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 90px;
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    color: var(--text);
+    background: var(--white);
+    line-height: 1.6;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+/* Header and navigation */
+header {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(10px);
+    border-bottom: 3px solid var(--red);
+    box-shadow: 0 2px 10px rgba(28, 1, 42, 0.08);
+    transition: box-shadow 0.3s ease;
+}
+
+/* JavaScript adds "scrolled" after you scroll down a little */
+header.scrolled {
+    box-shadow: 0 8px 24px rgba(28, 1, 42, 0.18);
+}
+
+nav {
+    position: relative;
+    width: min(100% - 40px, var(--content-width));
+    min-height: 76px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    transition: min-height 0.3s ease;
+}
+
+header.scrolled nav {
+    min-height: 64px;
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--red);
+    font-size: 1.45rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+}
+
+.brand-icon {
+    width: 26px;
+    height: 26px;
+    fill: var(--red);
+}
+
+.nav-menu {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    list-style: none;
+}
+
+.nav-menu a {
+    position: relative;
+    display: inline-block;
+    color: var(--charcoal);
+    font-size: 0.95rem;
+    font-weight: 600;
+    padding: 10px 0;
+    transition: color 0.2s ease;
+}
+
+/* The red line that slides in under a link on hover, and stays on the current section */
+.nav-menu a:not(.nav-cta)::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 2px;
+    width: 100%;
+    height: 3px;
+    border-radius: 3px;
+    background: var(--red);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.25s ease;
+}
+
+.nav-menu a:hover,
+.nav-menu a:focus-visible,
+.nav-menu a.active {
+    color: var(--red);
+}
+
+.nav-menu a:not(.nav-cta):hover::after,
+.nav-menu a:not(.nav-cta):focus-visible::after,
+.nav-menu a.active::after {
+    transform: scaleX(1);
+}
+
+/* "Book Now" pill button */
+.nav-menu .nav-cta {
+    padding: 10px 22px;
+    color: var(--white);
+    background: var(--red);
+    border-radius: 999px;
+    box-shadow: 0 6px 14px rgba(214, 40, 40, 0.28);
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.nav-menu .nav-cta:hover,
+.nav-menu .nav-cta:focus-visible {
+    color: var(--white);
+    background: var(--red-dark);
+    transform: translateY(-2px);
+}
+
+/* Phone menu button: hidden on bigger screens */
+.menu-toggle {
+    display: none;
+    width: 44px;
+    height: 44px;
+    padding: 11px 9px;
+    flex-direction: column;
+    justify-content: space-between;
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+.menu-toggle span {
+    display: block;
+    height: 3px;
+    border-radius: 3px;
+    background: var(--red);
+    transition: transform 0.25s ease, opacity 0.2s ease;
+}
+
+/* Turns the three lines into an X when the menu is open */
+.menu-toggle[aria-expanded="true"] span:nth-child(1) {
+    transform: translateY(9px) rotate(45deg);
+}
+
+.menu-toggle[aria-expanded="true"] span:nth-child(2) {
+    opacity: 0;
+}
+
+.menu-toggle[aria-expanded="true"] span:nth-child(3) {
+    transform: translateY(-9px) rotate(-45deg);
+}
+
+.menu-toggle:focus-visible {
+    outline: 3px solid var(--charcoal);
+    outline-offset: 2px;
+}
+
+/* Home / hero section */
+#home {
+    position: relative;
+    min-height: 520px;
+    padding: 100px 24px 140px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: var(--white);
+     /* The dark tint reduces busy image details behind the copy,
+        while the fallback red remains visible if the photo cannot load. */
+    background:
+    linear-gradient(135deg, rgba(173, 31, 36, 0.12) 0%, rgba(32, 33, 36, 0.10) 100%),
+    url('../images/hero1.jpg') center / cover no-repeat,
+    linear-gradient(90deg, var(--red) 0%, var(--red-dark) 100%);
+}
+
+/* Soft water bubbles, drawn with CSS only */
+#home::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(circle at 12% 28%, rgba(255, 255, 255, 0.14) 0 28px, transparent 29px),
+        radial-gradient(circle at 20% 70%, rgba(255, 255, 255, 0.10) 0 16px, transparent 17px),
+        radial-gradient(circle at 84% 22%, rgba(255, 255, 255, 0.12) 0 38px, transparent 39px),
+        radial-gradient(circle at 90% 66%, rgba(255, 255, 255, 0.10) 0 20px, transparent 21px);
+}
+
+/* Curved white edge at the bottom that flows into the next section */
+#home::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 70px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 70' preserveAspectRatio='none'%3E%3Cpath fill='%23ffffff' d='M0 70V30C240 0 480 0 720 22s480 30 720 4v44z'/%3E%3C/svg%3E") center bottom / 100% 100% no-repeat;
+}
+
+#home > * {
+    position: relative;
+    z-index: 1;
+    animation: hero-in 0.7s ease both;
+}
+
+#home > :nth-child(2) { animation-delay: 0.1s; }
+#home > :nth-child(3) { animation-delay: 0.2s; }
+#home > :nth-child(4) { animation-delay: 0.3s; }
+
+@keyframes hero-in {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: none; }
+}
+
+#home h1 {
+    max-width: 850px;
+    margin-bottom: 18px;
+    color: #fdd8d8;
+    font-size: clamp(2.2rem, 5vw, 3.8rem);
+    line-height: 1.12;
+    letter-spacing: -1.5px;
+    font-weight: 800;
+    text-shadow: 0 3px 14px rgba(0, 0, 0, 0.55);
+}
+
+#home p {
+    color: rgba(255, 255, 255, 0.95);
+    font-size: clamp(1rem, 2vw, 1.2rem);
+}
+
+/* Open / closed badge filled in by JavaScript */
+#home .open-status {
+    margin-top: 24px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 18px;
+    border-radius: 999px;
+    background: var(--white);
+    color: var(--charcoal);
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+#home .open-status:empty {
+    display: none;
+}
+
+#home .open-status::before {
+    content: '';
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--muted);
+}
+
+#home .open-status.is-open::before {
+    background: var(--green);
+}
+
+#home .open-status.is-closed::before {
+    background: var(--red);
+}
+
+.hero-actions {
+    margin-top: 30px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
+}
+
+.hero-button {
+    padding: 13px 28px;
+    border: 2px solid var(--white);
+    border-radius: 999px;
+    font-weight: 700;
+    transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.hero-button-primary {
+    color: var(--red-dark);
+    background: var(--white);
+}
+
+.hero-button-outline {
+    color: var(--white);
+    background: transparent;
+}
+
+.hero-button:hover,
+.hero-button:focus-visible {
+    transform: translateY(-2px);
+}
+
+.hero-button-primary:hover {
+    background: var(--off-white);
+}
+
+.hero-button-outline:hover {
+    color: var(--red-dark);
+    background: var(--white);
+}
+
+/* Services */
+#services {
+    width: min(100% - 40px, var(--content-width));
+    margin: 0 auto;
+    padding: 84px 0 92px;
+    text-align: center;
+}
+
+#services h2,
+#prices h2,
+#contact h2 {
+    margin-bottom: 42px;
+    color: var(--charcoal);
+    font-size: clamp(1.8rem, 3vw, 2.4rem);
+    font-weight: 800;
+    letter-spacing: -0.7px;
+}
+
+/* FIXED: was "#service" (missing the s), so the red line never showed under "Our Services" */
+#services h2::after,
+#prices h2::after,
+#contact h2::after {
+    content: '';
+    display: block;
+    width: 58px;
+    height: 4px;
+    margin: 14px auto 0;
+    border-radius: 5px;
+    background: var(--red);
+}
+
+
+#services article {
+    display: inline-flex;
+    width: calc(33.333% - 22px);
+    min-height: 230px;
+    margin: 0 8px 22px;
+    padding: 30px 24px;
+    flex-direction: column;
+    justify-content: flex-end;
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+
+    text-align: left;
+    vertical-align: top;
+
+    position: relative;
+    overflow: hidden;
+
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+
+/* Individual service background images */
+
+#services article.body-wash {
+    background-image:
+        linear-gradient(
+            to top,
+            rgba(0, 0, 0, 0.85),
+            rgba(0, 0, 0, 0.05)
+        ),
+        url("../images/bodywash.jpg");
+}
+
+#services article.engine-wash {
+    background-image:
+        linear-gradient(
+            to top,
+            rgba(0, 0, 0, 0.85),
+            rgba(0, 0, 0, 0.05)
+        ),
+        url("../images/Engine wash.jpg");
+}
+
+#services article.vacuum-cleaning {
+    background-image:
+        linear-gradient(
+            to top,
+            rgba(0, 0, 0, 0.85),
+            rgba(0, 0, 0, 0.05)
+        ),
+        url("../images/vac.jpg");
+}
+
+#services article.polishing-buffing {
+    background-image:
+        linear-gradient(
+            to top,
+            rgba(0, 0, 0, 0.85),
+            rgba(0, 0, 0, 0.05)
+        ),
+        url("../images/polishing and buffing.jpg");
+}
+
+#services article.carpet-cleaning {
+    background-image:
+        linear-gradient(
+            to top,
+            rgba(0, 0, 0, 0.85),
+            rgba(0, 0, 0, 0.05)
+        ),
+        url("../images/carp.jpg");
+}
+
+#services article.leather-cleaning {
+    background-image:
+        linear-gradient(
+            to top,
+            rgba(0, 0, 0, 0.85),
+            rgba(0, 0, 0, 0.05)
+        ),
+        url("../images/leather cleaning.jpg");
+}
+
+
+#services article:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 18px 36px rgba(25, 28, 32, 0.13);
+}
+
+
+#services article h3 {
+    margin-bottom: 10px;
+    color: var(--white);
+    font-size: 1.18rem;
+    font-weight: 750;
+}
+
+#services article p {
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 0.96rem;
+}
+
+
+/* Contact */
+#contact {
+    padding: 76px 24px 82px;
+    background: var(--off-white);
+    text-align: center;
+}
+
+#contact h2 {
+    margin-bottom: 20px;
+}
+
+#contact p {
+    max-width: 650px;
+    margin: 0 auto;
+    color: var(--muted);
+    /* FIXED: was 1.95rem, almost as big as the heading */
+    font-size: 1.05rem;
+}
+
+/* NEW: booking form */
+#booking-form {
+    max-width: 560px;
+    margin: 36px auto 0;
+    padding: 30px 26px;
+    display: grid;
+    gap: 16px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--red);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    text-align: left;
+}
+
+.form-row {
+    display: grid;
+    gap: 6px;
+}
+
+.form-row-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+#booking-form label {
+    color: var(--charcoal);
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+#booking-form input,
+#booking-form select,
+#booking-form textarea {
+    width: 100%;
+    padding: 11px 13px;
+    font: inherit;
+    color: var(--text);
+    background: var(--white);
+    border: 1px solid #cfd3d8;
+    border-radius: 10px;
+}
+
+#booking-form textarea {
+    resize: vertical;
+}
+
+#booking-form input:focus-visible,
+#booking-form select:focus-visible,
+#booking-form textarea:focus-visible {
+    outline: 3px solid var(--red);
+    outline-offset: 1px;
+    border-color: var(--red);
+}
+
+/* Red border on a field JavaScript found a problem with */
+#booking-form [aria-invalid="true"] {
+    border-color: var(--red);
+    background: #fff5f5;
+}
+
+#contact .form-message {
+    max-width: none;
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+#contact .form-message.error {
+    color: var(--red-dark);
+}
+
+#contact .form-message.success {
+    color: #15803d;
+}
+
+#booking-form button {
+    padding: 13px 20px;
+    font: inherit;
+    font-weight: 700;
+    color: var(--white);
+    background: var(--red);
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+#booking-form button:hover {
+    background: var(--red-dark);
+}
+
+#booking-form button:focus-visible {
+    outline: 3px solid var(--charcoal);
+    outline-offset: 3px;
+}
+
+/* NEW: back-to-top button, hidden until JavaScript adds "show" */
+.back-to-top {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 900;
+    width: 48px;
+    height: 48px;
+    border: none;
+    border-radius: 50%;
+    font-size: 1.3rem;
+    color: var(--white);
+    background: var(--red);
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(12px);
+    transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease, background 0.2s ease;
+}
+
+.back-to-top.show {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+}
+
+.back-to-top:hover {
+    background: var(--red-dark);
+}
+
+.back-to-top:focus-visible {
+    outline: 3px solid var(--charcoal);
+    outline-offset: 3px;
+}
+
+/* NEW: Prices and total calculator */
+#prices {
+    width: min(100% - 40px, 880px);
+    margin: 0 auto;
+    padding: 20px 0 92px;
+    text-align: center;
+}
+
+#prices h2 {
+    margin-bottom: 20px;
+}
+
+#prices .section-intro {
+    max-width: 560px;
+    margin: 0 auto 32px;
+    color: var(--muted);
+    font-size: 1.05rem;
+}
+
+.vehicle-picker {
+    border: none;
+    margin-bottom: 40px;
+}
+
+.vehicle-picker legend {
+    margin: 0 auto 12px;
+    color: var(--charcoal);
+    font-weight: 700;
+}
+
+.vehicle-options {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+}
+
+.vehicle-option {
+    position: relative;
+    cursor: pointer;
+}
+
+/* The real radio button is hidden; the span next to it is the visible pill */
+.vehicle-option input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+}
+
+.vehicle-option span {
+    display: inline-block;
+    padding: 10px 20px;
+    border: 2px solid var(--border);
+    border-radius: 999px;
+    color: var(--charcoal);
+    font-weight: 600;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.vehicle-option input:checked + span {
+    color: var(--white);
+    background: var(--red);
+    border-color: var(--red);
+}
+
+.vehicle-option input:focus-visible + span {
+    outline: 3px solid var(--charcoal);
+    outline-offset: 3px;
+}
+
+#prices .price-heading {
+    margin-bottom: 16px;
+    color: var(--charcoal);
+    font-size: 1.25rem;
+    text-align: left;
+}
+
+.package-list {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 44px;
+}
+
+.package-card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 22px 20px;
+    font: inherit;
+    text-align: left;
+    color: var(--text);
+    background: var(--white);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.package-card:hover {
+    border-color: var(--red);
+}
+
+.package-card:focus-visible {
+    outline: 3px solid var(--charcoal);
+    outline-offset: 3px;
+}
+
+/* aria-pressed="true" is set by JavaScript on the chosen package */
+.package-card[aria-pressed="true"] {
+    background: #fff5f5;
+    border-color: var(--red);
+}
+
+.package-name {
+    color: var(--charcoal);
+    font-size: 1.1rem;
+    font-weight: 750;
+}
+
+.package-includes {
+    flex-grow: 1;
+    color: var(--muted);
+    font-size: 0.92rem;
+}
+
+.package-price {
+    margin-top: 8px;
+    color: var(--charcoal);
+    font-size: 1.4rem;
+    font-weight: 800;
+}
+
+.package-save {
+    color: var(--green);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.service-list {
+    display: grid;
+    margin-bottom: 28px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    text-align: left;
+}
+
+.service-option {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 15px 20px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+}
+
+.service-option:last-child {
+    border-bottom: none;
+}
+
+.service-option:hover {
+    background: var(--off-white);
+}
+
+.service-option input {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--red);
+    cursor: pointer;
+}
+
+.service-name {
+    flex-grow: 1;
+    color: var(--charcoal);
+    font-weight: 600;
+}
+
+.service-price {
+    color: var(--charcoal);
+    font-weight: 700;
+}
+
+.service-option.is-included {
+    cursor: default;
+    background: var(--off-white);
+}
+
+.service-option.is-included .service-price {
+    color: var(--green);
+}
+
+/* Total bar sticks to the bottom of the screen while you are in the Prices section */
+.total-bar {
+    position: sticky;
+    bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 16px 22px;
+    color: var(--white);
+    background: var(--charcoal);
+    border-radius: var(--radius);
+    box-shadow: 0 12px 30px rgba(25, 28, 32, 0.25);
+    text-align: left;
+}
+
+.total-text {
+    display: grid;
+}
+
+.total-label {
+    font-size: 0.85rem;
+    opacity: 0.8;
+}
+
+.total-amount {
+    font-size: 1.5rem;
+    line-height: 1.2;
+}
+
+.selection-summary {
+    font-size: 0.88rem;
+    opacity: 0.85;
+}
+
+.total-button {
+    flex-shrink: 0;
+    padding: 12px 20px;
+    font-weight: 700;
+    color: var(--white);
+    background: var(--red);
+    border-radius: 10px;
+    transition: background 0.2s ease;
+}
+
+.total-button:hover {
+    background: var(--red-dark);
+}
+
+/* Moves the back-to-top button above the total bar */
+.in-prices .back-to-top {
+    bottom: 110px;
+}
+
+/* NEW: booking summary inside the form */
+.form-label {
+    color: var(--charcoal);
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.booking-summary {
+    padding: 12px 14px;
+    color: var(--text);
+    background: var(--off-white);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 0.95rem;
+}
+
+.booking-summary a {
+    color: var(--red-dark);
+    font-weight: 700;
+    text-decoration: underline;
+}
+
+.booking-summary[aria-invalid="true"] {
+    border-color: var(--red);
+    background: #fff5f5;
+}
+
+/* NEW: M-Pesa card */
+.mpesa-card {
+    max-width: 560px;
+    margin: 24px auto 0;
+    padding: 24px 26px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--green);
+    border-radius: var(--radius);
+    text-align: left;
+}
+
+.mpesa-card h3 {
+    margin-bottom: 4px;
+    color: var(--charcoal);
+    font-size: 1.15rem;
+}
+
+#contact .mpesa-card p {
+    max-width: none;
+    margin: 0;
+    font-size: 0.95rem;
+}
+
+.mpesa-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 14px 0;
+}
+
+.mpesa-label {
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.mpesa-number {
+    color: var(--charcoal);
+    font-size: 1.6rem;
+    letter-spacing: 2px;
+}
+
+.copy-button {
+    padding: 8px 16px;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--white);
+    background: var(--green);
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.copy-button:hover {
+    background: #15803d;
+}
+
+.copy-button:focus-visible {
+    outline: 3px solid var(--charcoal);
+    outline-offset: 3px;
+}
+
+/* Hidden on screen but still read out by screen readers */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+/* footer */
+footer {
+    padding: 24px 20px;
+    background: var(--charcoal);
+    color: #e5e7eb;
+    text-align: center;
+}
+
+footer p {
+    font-size: 0.9rem;
+}
+
+/* keyboard accessibility */
+a:focus-visible {
+    outline: 3px solid var(--red);
+    outline-offset: 4px;
+    border-radius: 3px;
+}
+
+/* Tablet */
+@media (max-width: 900px) {
+    #services article {
+        width: calc(50% - 22px);
+    }
+
+    .nav-menu {
+        gap: 22px;
+    }
+
+    .package-list {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+/* mobile */
+@media (max-width: 600px) {
+    nav {
+        width: min(100% - 28px, var(--content-width));
+        min-height: 68px;
+    }
+
+    .brand {
+        font-size: 1.3rem;
+    }
+
+    .menu-toggle {
+        display: flex;
+    }
+
+    /* The menu drops down under the header and is hidden until the button is pressed */
+    .nav-menu {
+        position: absolute;
+        top: 100%;
+        left: -14px;
+        right: -14px;
+        padding: 10px 24px 22px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        background: var(--white);
+        border-bottom: 3px solid var(--red);
+        box-shadow: 0 14px 24px rgba(28, 1, 42, 0.16);
+        visibility: hidden;
+        opacity: 0;
+        transform: translateY(-8px);
+        transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+    }
+
+    .nav-menu.open {
+        visibility: visible;
+        opacity: 1;
+        transform: none;
+    }
+
+    .nav-menu li a {
+        display: block;
+        padding: 14px 0;
+        font-size: 1rem;
+    }
+
+    .nav-menu li:has(.nav-cta) {
+        margin-top: 10px;
+    }
+
+    .nav-menu .nav-cta {
+        text-align: center;
+    }
+
+    #home {
+        min-height: 440px;
+        padding: 76px 20px 110px;
+    }
+
+    #home::after {
+        height: 44px;
+    }
+
+    #home h1 {
+        letter-spacing: -0.8px;
+    }
+
+    #services {
+        width: min(100% - 32px, var(--content-width));
+        padding: 64px 0;
+    }
+
+    /* FIXED: used [ ] instead of { }, which also broke the rule below it */
+    #services h2 {
+        margin-bottom: 30px;
+    }
+
+    #services article {
+        display: flex;
+        width: 100%;
+        min-height: 150px;
+        margin: 0 0 18px;
+        padding: 25px 22px;
+    }
+
+    #contact {
+        padding: 62px 20px;
+    }
+
+    #booking-form {
+        padding: 24px 18px;
+    }
+
+    .form-row-split {
+        grid-template-columns: 1fr;
+    }
+
+    #prices {
+        width: min(100% - 32px, 880px);
+        padding: 10px 0 64px;
+    }
+
+    .package-list {
+        grid-template-columns: 1fr;
+    }
+
+    .total-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+
+    .total-button {
+        text-align: center;
+    }
+
+    .in-prices .back-to-top {
+        bottom: 170px;
+    }
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+}
