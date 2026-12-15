@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Shane Carwash services, prices and bookings.">
-    <title>TariQ Carwash</title>
+    <meta name="description" content="TariQ CarWash services, prices and bookings.">
+    <title>TariQ CarWash</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -13,7 +13,7 @@
             <a href="#home" class="brand">
                 <!-- Small water-drop icon drawn with SVG, so no image file is needed -->
                 <svg class="brand-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5C12 2.5 5 10.2 5 15a7 7 0 0 0 14 0c0-4.8-7-12.5-7-12.5z"/></svg>
-                <span>TariQ Carwash</span>
+                <span>TariQ CarWash</span>
             </a>
 
             <!-- Menu button: only visible on phones. JavaScript (feature 8) opens and closes the menu -->
@@ -33,7 +33,7 @@
 
     <main>
         <section id="home">
-            <h1>Welcome to TariQ Carwash</h1>
+            <h1>Welcome to TariQ CarWash</h1>
             <p>Professional vehicle cleaning and care.</p>
             <!-- JavaScript (feature 2) writes "Open now" or "Closed now" in here -->
             <p id="open-status" class="open-status"></p>
@@ -84,7 +84,6 @@
         <section id="prices">
             <h2>Prices</h2>
             <p class="section-intro">Choose your vehicle type, then pick a package or individual services to see your total.</p>
-
             <fieldset class="vehicle-picker">
                 <legend>Your vehicle</legend>
                 <div id="vehicle-options" class="vehicle-options"></div>
@@ -108,7 +107,8 @@
 
         <section id="contact">
             <h2>Contact</h2>
-            <p>Get in touch with us for any inquiries or to schedule an appointment.</p>
+            <p>Send a booking request and we will contact you to confirm availability.</p>
+            <p class="booking-note">Submitting is a request only; it does not reserve or confirm a time. For now, this form opens WhatsApp. Your request is sent only after you press Send.</p>
 
             <!-- Booking form. JavaScript (feature 5) checks it and sends it to WhatsApp -->
             <form id="booking-form" novalidate>
@@ -120,33 +120,34 @@
 
                 <div class="form-row">
                     <label for="name">Your name</label>
-                    <input type="text" id="name" autocomplete="name" required>
+                    <input type="text" id="name" name="name" autocomplete="name" minlength="2" maxlength="100" required>
                 </div>
 
                 <div class="form-row">
                     <label for="phone">Phone number</label>
-                    <input type="tel" id="phone" placeholder="Your Phone Number" autocomplete="tel" required>
+                    <input type="tel" id="phone" name="phone" placeholder="0712 345 678" autocomplete="tel" inputmode="tel" maxlength="20" required>
                 </div>
 
                 <div class="form-row-split">
                     <div class="form-row">
-                        <label for="date">Date</label>
-                        <input type="date" id="date" required>
+                        <label for="date">Requested date</label>
+                        <input type="date" id="date" name="date" required>
                     </div>
                     <div class="form-row">
-                        <label for="time">Time (optional)</label>
-                        <input type="time" id="time">
+                        <label for="time">Preferred time (optional)</label>
+                        <input type="time" id="time" name="time" min="07:00" max="17:00" aria-describedby="time-help">
+                        <small id="time-help" class="form-hint">Business hours are Monday to Saturday, 7:00 AM–5:00 PM Kenya time.</small>
                     </div>
                 </div>
 
                 <div class="form-row">
                     <label for="notes">Notes (optional)</label>
-                    <textarea id="notes" rows="3" placeholder="Car model, number plate, anything we should know"></textarea>
+                    <textarea id="notes" name="notes" rows="3" maxlength="500" placeholder="Car model, number plate, anything we should know"></textarea>
                 </div>
 
                 <p id="form-message" class="form-message" role="status"></p>
 
-                <button type="submit">Book on WhatsApp</button>
+                <button type="submit">Continue to WhatsApp request</button>
             </form>
 
             <!-- NEW: M-Pesa details. Change the till number and name here.
@@ -159,7 +160,7 @@
                     <strong id="mpesa-number" class="mpesa-number">8085704</strong>
                     <button type="button" id="copy-mpesa" class="copy-button">Copy</button>
                 </div>
-                <p>The name shown on your phone will be <strong>TariQCarwash</strong>.</p>
+                <p>Use Buy Goods and Services and enter the till number above.</p>
                 <span id="copy-status" class="visually-hidden" role="status"></span>
             </div>
         </section>
@@ -170,7 +171,7 @@
 
     <footer>
         <!-- JavaScript (feature 1) puts the current year inside this span -->
-        <p>&copy; <span id="year">2026</span> TariQ Carwash. All rights reserved.</p>
+        <p>&copy; <span id="year">2026</span> TariQ CarWash. All rights reserved.</p>
     </footer>
 
     <!-- JavaScript goes last. "defer" means: wait until all the HTML above is loaded, then run. -->

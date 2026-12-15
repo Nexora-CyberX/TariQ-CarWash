@@ -494,6 +494,11 @@ header.scrolled nav {
     font-size: 1.05rem;
 }
 
+#contact .booking-note {
+    margin: 10px auto 0;
+    font-size: 0.95rem;
+}
+
 /* NEW: booking form */
 #booking-form {
     max-width: 560px;
@@ -514,9 +519,15 @@ header.scrolled nav {
     gap: 6px;
 }
 
+.form-hint {
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
 .form-row-split {
     display: grid;
     grid-template-columns: 1fr 1fr;
+    align-items: start;
     gap: 16px;
 }
 
@@ -1056,7 +1067,7 @@ a:focus-visible {
         font-size: 1rem;
     }
 
-    .nav-menu li:has(.nav-cta) {
+    .nav-menu li:last-child {
         margin-top: 10px;
     }
 

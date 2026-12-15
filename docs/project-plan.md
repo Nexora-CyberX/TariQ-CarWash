@@ -1,8 +1,8 @@
-# Shane Carwash — Project Plan
+# TariQ CarWash — Project Plan
 
 ## Purpose
 
-Build a professional, responsive website for Shane Carwash and later extend it into a full-stack booking application.
+Build a professional, responsive website for TariQ CarWash and later extend it into a full-stack booking application.
 
 ## Planned customer-facing sections
 
@@ -77,4 +77,4 @@ A protected Admin area is a later milestone.
 
 ## Current milestone
 
-Repository created. Initial documentation and frontend folders are being established. The existing local HTML file still needs to be reviewed and transferred without losing work.
+Frontend is in place with confirmed business pricing, Nairobi-time opening hours, WhatsApp contact and M-Pesa till details. The next milestone is the backend booking API and database.

@@ -1,6 +1,6 @@
-# Shane Carwash Website
+# TariQ CarWash Website
 
-A responsive website for Shane Carwash, planned to grow into a full-stack booking application.
+A responsive website for TariQ CarWash, planned to grow into a full-stack booking application.
 
 ## Project goals
 
@@ -38,7 +38,7 @@ The frontend is built first. Backend and database folders will be introduced whe
 
 The frontend homepage is in place with a responsive navigation menu, image-led hero section, service cards, vehicle-based price calculator, WhatsApp booking form, M-Pesa till-number copy button, opening-hours status and back-to-top control.
 
-The hero photograph is stored locally at `public/images/carwash-hero.webp`. The project continues to use plain HTML, CSS and browser JavaScript without a frontend framework.
+The hero photograph is stored locally at `public/images/hero1.jpg`. The project continues to use plain HTML, CSS and browser JavaScript without a frontend framework.
 
 ## Local development
 
@@ -50,7 +50,7 @@ After cloning the repository, open the project folder in Visual Studio Code. Dur
 public/
   css/
   images/
-    carwash-hero.webp
+    hero1.jpg
   icons/
   js/
 docs/
@@ -58,6 +58,6 @@ docs/
 
 ## Important notes
 
-- Business prices, phone numbers, address and opening hours must be confirmed before publication.
+- Confirmed business details: TariQ CarWash; prices shown in the calculator; Monday to Saturday, 7:00 AM–5:00 PM Kenya time; Sunday closed; WhatsApp `0792282547`; M-Pesa Buy Goods and Services till `8085704`.
 - Do not commit passwords, API keys, database credentials or customer information.
-- Booking information will eventually be validated by the backend, not only by browser JavaScript.
+- The current booking form opens WhatsApp; it does not save bookings. Booking information must be validated and saved by the backend before this is used as a booking system.

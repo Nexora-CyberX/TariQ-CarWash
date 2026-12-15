@@ -1,5 +1,5 @@
 /* =========================================================
-   Shane Carwash - script.js
+   TariQ CarWash - script.js
 
    Every feature in this file follows the same 3 steps:
      1. FIND an element on the page    -> document.getElementById(...) / querySelector(...)
@@ -17,20 +17,19 @@
    SETTINGS: change these to match your business
    ========================================================= */
 
-// Your WhatsApp number: 254 + your number WITHOUT the first 0. No "+" and no spaces.
-// Example: 0712 345 678 becomes '254712345678'
+// WhatsApp number in international format, without "+" or spaces.
 const WHATSAPP_NUMBER = '254792282547';
+const BUSINESS_TIME_ZONE = 'Africa/Nairobi';
 
-// Opening hours on a 24-hour clock, whole hours only (7 = 7 AM, 19 = 7 PM).
-// 0 = Sunday, 1 = Monday ... 6 = Saturday. Write null for a day you are closed.
+// Opening hours on a 24-hour clock. 0 = Sunday, 1 = Monday ... 6 = Saturday.
 const OPENING_HOURS = {
-    0: { open: 9, close: 17 },   // Sunday
-    1: { open: 7, close: 19 },   // Monday
-    2: { open: 7, close: 19 },   // Tuesday
-    3: { open: 7, close: 19 },   // Wednesday
-    4: { open: 7, close: 19 },   // Thursday
-    5: { open: 7, close: 19 },   // Friday
-    6: { open: 7, close: 19 }    // Saturday
+    0: null,                     // Sunday: closed
+    1: { open: 7, close: 17 },   // Monday
+    2: { open: 7, close: 17 },   // Tuesday
+    3: { open: 7, close: 17 },   // Wednesday
+    4: { open: 7, close: 17 },   // Thursday
+    5: { open: 7, close: 17 },   // Friday
+    6: { open: 7, close: 17 }    // Saturday
 };
 
 // Vehicle types. The "id" is a short code; the "label" is what customers see.
@@ -40,8 +39,7 @@ const VEHICLES = [
     { id: 'van',    label: 'Van / matatu' }
 ];
 
-// Every service with its price (in KES) for each vehicle type.
-// THESE ARE EXAMPLE PRICES. Change them to your real prices.
+// Prices in KES for each vehicle type.
 const SERVICES = [
     { id: 'body',    name: 'Body Wash',           prices: { saloon: 300,  suv: 400,  van: 500 } },
     { id: 'engine',  name: 'Engine Wash',         prices: { saloon: 500,  suv: 600,  van: 800 } },
@@ -62,6 +60,19 @@ const PACKAGES = [
 ];
 
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const BUSINESS_DATE_FORMATTER = new Intl.DateTimeFormat('en-CA', {
+    timeZone: BUSINESS_TIME_ZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+});
+const BUSINESS_TIME_FORMATTER = new Intl.DateTimeFormat('en-US', {
+    timeZone: BUSINESS_TIME_ZONE,
+    weekday: 'long',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23'
+});
 
 
 /* =========================================================
@@ -77,7 +88,7 @@ if (yearEl) {
 
 /* =========================================================
    2. OPEN / CLOSED BADGE (in the red hero section)
-   Reads the visitor's clock and compares it with OPENING_HOURS.
+   Reads the business timezone clock and compares it with OPENING_HOURS.
    ========================================================= */
 const openStatus = document.getElementById('open-status');
 
@@ -89,9 +100,9 @@ function formatHour(hour) {
 }
 
 // Looks ahead day by day to find the next day you are open
-function nextOpening(now) {
+function nextOpening(currentDay) {
     for (let i = 1; i <= 7; i++) {
-        const day = (now.getDay() + i) % 7;
+        const day = (currentDay + i) % 7;
         const hours = OPENING_HOURS[day];
         if (hours) {
             const when = i === 1 ? 'tomorrow' : DAY_NAMES[day];
@@ -103,8 +114,11 @@ function nextOpening(now) {
 
 function updateOpenStatus() {
     const now = new Date();
-    const today = OPENING_HOURS[now.getDay()];
-    const currentHour = now.getHours() + now.getMinutes() / 60;
+    const parts = BUSINESS_TIME_FORMATTER.formatToParts(now);
+    const partValue = (type) => parts.find((part) => part.type === type).value;
+    const currentDay = DAY_NAMES.indexOf(partValue('weekday'));
+    const today = OPENING_HOURS[currentDay];
+    const currentHour = Number(partValue('hour')) + Number(partValue('minute')) / 60;
     const isOpen = Boolean(today) && currentHour >= today.open && currentHour < today.close;
 
     if (isOpen) {
@@ -112,7 +126,7 @@ function updateOpenStatus() {
     } else if (today && currentHour < today.open) {
         openStatus.textContent = 'Closed now, opens today at ' + formatHour(today.open);
     } else {
-        openStatus.textContent = 'Closed now, ' + nextOpening(now);
+        openStatus.textContent = 'Closed now, ' + nextOpening(currentDay);
     }
 
     openStatus.classList.toggle('is-open', isOpen);
@@ -146,15 +160,17 @@ function setActiveLink(sectionId) {
     document.body.classList.toggle('in-prices', sectionId === 'prices');
 }
 
-const sectionObserver = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-            setActiveLink(entry.target.id);
-        }
-    });
-}, { rootMargin: '-45% 0px -50% 0px' });
+if ('IntersectionObserver' in window) {
+    const sectionObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+                setActiveLink(entry.target.id);
+            }
+        });
+    }, { rootMargin: '-45% 0px -50% 0px' });
 
-sections.forEach((section) => sectionObserver.observe(section));
+    sections.forEach((section) => sectionObserver.observe(section));
+}
 
 
 /* =========================================================
@@ -356,17 +372,29 @@ if (vehicleOptions && packageList && serviceList) {
 
 
 /* =========================================================
-   5. BOOKING FORM -> WHATSAPP
-   Checks the form, then opens WhatsApp with the booking already
-   typed out, including the services and total from the calculator.
+   5. BOOKING REQUEST -> WHATSAPP
+   Validates a request and opens WhatsApp with its details. This does
+   not save or confirm a booking.
    ========================================================= */
 const form = document.getElementById('booking-form');
 
-// Turns a date into "2026-12-10", the format a date input understands
+// Turns the current date in the business timezone into the date-input format.
 function toInputDate(date) {
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    return date.getFullYear() + '-' + month + '-' + day;
+    const parts = BUSINESS_DATE_FORMATTER.formatToParts(date);
+    const partValue = (type) => parts.find((part) => part.type === type).value;
+    return partValue('year') + '-' + partValue('month') + '-' + partValue('day');
+}
+
+function normalizeKenyanPhone(value) {
+    const compact = value.trim().replace(/[\s()-]/g, '');
+
+    if (/^0[17]\d{8}$/.test(compact)) {
+        return '254' + compact.slice(1);
+    }
+    if (/^\+?254[17]\d{8}$/.test(compact)) {
+        return compact.replace(/^\+/, '');
+    }
+    return null;
 }
 
 if (form) {
@@ -400,7 +428,7 @@ if (form) {
 
         const selection = getSelection();
         const name = nameInput.value.trim();
-        const phone = phoneInput.value.replace(/\s+/g, '');
+        const phone = normalizeKenyanPhone(phoneInput.value);
         const date = dateInput.value;
         const time = timeInput.value;
         const notes = notesInput.value.trim();
@@ -411,7 +439,7 @@ if (form) {
         if (name.length < 2) {
             return showError('Enter your name.', nameInput);
         }
-        if (!/^(?:\+?254|0)[17]\d{8}$/.test(phone)) {
+        if (!phone) {
             return showError('Enter a valid phone number, for example 0712 345 678.', phoneInput);
         }
         if (!date) {
@@ -420,16 +448,23 @@ if (form) {
         if (date < dateInput.min) {
             return showError('That date has passed. Pick today or a later date.', dateInput);
         }
+        if (new Date(date + 'T00:00:00Z').getUTCDay() === 0) {
+            return showError('We are closed on Sundays. Choose a date from Monday to Saturday.', dateInput);
+        }
+        if (time && (time < '07:00' || time > '17:00')) {
+            return showError('Choose a preferred time between 7:00 AM and 5:00 PM Kenya time.', timeInput);
+        }
 
         const lines = [
-            'Hello Shane Carwash, I would like to book a service.',
+            'Hello TariQ CarWash, I would like to request a booking. This is not yet confirmed.',
             '',
             'Name: ' + name,
             'Phone: ' + phone,
             'Vehicle: ' + selection.vehicleLabel,
             'Services: ' + selection.items.join(' + '),
             'Estimated total: ' + formatKES(selection.total),
-            'Date: ' + date + (time ? ' at ' + time : '')
+            'Requested date: ' + date,
+            'Preferred time: ' + (time || 'Not specified')
         ];
         if (notes) {
             lines.push('Notes: ' + notes);
@@ -438,7 +473,7 @@ if (form) {
         const url = 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(lines.join('\n'));
         window.open(url, '_blank', 'noopener');
 
-        showSuccess('WhatsApp has opened with your booking, ' + name + '. Press Send to confirm.');
+        showSuccess('Your request is ready in WhatsApp. Press Send to submit it. Your appointment is not confirmed or reserved until we contact you.');
         form.reset();
     });
 }
