@@ -77,4 +77,4 @@ A protected Admin area is a later milestone.
 
 ## Current milestone
 
-Frontend is in place with confirmed business pricing, Nairobi-time opening hours, WhatsApp contact and M-Pesa till details. The next milestone is the backend booking API and database.
+The booking form submits to the Express API, which validates the request, calculates the estimate from server-side prices and stores it in PostgreSQL as pending. The database schema is in `src/db/schema.sql`; local setup and test instructions are in the README. Staff can search and update requests at /admin.html. Next, verify the browser workflows and prepare for deployment.

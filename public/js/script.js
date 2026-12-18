@@ -13,9 +13,7 @@
    ========================================================= */
 
 
-/* =========================================================
-   SETTINGS: change these to match your business
-   ========================================================= */
+
 
 // WhatsApp number in international format, without "+" or spaces.
 const WHATSAPP_NUMBER = '254792282547';
@@ -32,32 +30,7 @@ const OPENING_HOURS = {
     6: { open: 7, close: 17 }    // Saturday
 };
 
-// Vehicle types. The "id" is a short code; the "label" is what customers see.
-const VEHICLES = [
-    { id: 'saloon', label: 'Saloon / hatchback' },
-    { id: 'suv',    label: 'SUV / pickup' },
-    { id: 'van',    label: 'Van / matatu' }
-];
-
-// Prices in KES for each vehicle type.
-const SERVICES = [
-    { id: 'body',    name: 'Body Wash',           prices: { saloon: 300,  suv: 400,  van: 500 } },
-    { id: 'engine',  name: 'Engine Wash',         prices: { saloon: 500,  suv: 600,  van: 800 } },
-    { id: 'vacuum',  name: 'Vacuum Cleaning',     prices: { saloon: 200,  suv: 300,  van: 400 } },
-    { id: 'polish',  name: 'Polishing & Buffing', prices: { saloon: 1500, suv: 2000, van: 2500 } },
-    { id: 'carpet',  name: 'Carpet Cleaning',     prices: { saloon: 1000, suv: 1500, van: 2000 } },
-    { id: 'leather', name: 'Leather Cleaning',    prices: { saloon: 1500, suv: 2000, van: 2500 } }
-];
-
-// Packages: which services they include and the discount they give.
-// 0.10 means 10% off the normal price of those services.
-// The package price is worked out automatically, so you only change
-// service prices above and the packages update themselves.
-const PACKAGES = [
-    { id: 'quick',    name: 'Quick Clean',      includes: ['body', 'vacuum'],                        discount: 0.10 },
-    { id: 'full',     name: 'Full Clean',       includes: ['body', 'vacuum', 'engine', 'carpet'],    discount: 0.15 },
-    { id: 'showroom', name: 'Showroom Finish',  includes: ['body', 'vacuum', 'engine', 'carpet', 'polish', 'leather'], discount: 0.20 }
-];
+let VEHICLES = [], SERVICES = [], PACKAGES = [];
 
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const BUSINESS_DATE_FORMATTER = new Intl.DateTimeFormat('en-CA', {
@@ -198,7 +171,7 @@ if (backToTop) {
    which redraws every price, tick and total from that state.
    ========================================================= */
 const state = {
-    vehicle: VEHICLES[0].id,  // starts on the first vehicle type
+    vehicle: null,  // starts on the first vehicle type
     packageId: null,          // no package chosen yet
     extras: new Set()         // individual services ticked (a Set is a list with no repeats)
 };
@@ -228,7 +201,7 @@ function packageFullPrice(pkg) {
 // Discounted price, rounded to the nearest 50 shillings
 function packagePrice(pkg) {
     const discounted = packageFullPrice(pkg) * (1 - pkg.discount);
-    return Math.round(discounted / 50) * 50;
+    return Math.max(1, Math.round(discounted / 50)) * 50;
 }
 
 // Works out what is chosen and the total. Used by the total bar,
@@ -337,7 +310,11 @@ function updatePrices() {
     }
 }
 
-if (vehicleOptions && packageList && serviceList) {
+async function initCalculator() {
+    const response = await fetch('/api/catalog');
+    if (!response.ok) throw new Error('Catalogue unavailable');
+    ({ vehicles: VEHICLES, services: SERVICES, packages: PACKAGES } = await response.json());
+    state.vehicle = VEHICLES[0].id;
     buildPriceList();
 
     // Vehicle changed
@@ -372,11 +349,37 @@ if (vehicleOptions && packageList && serviceList) {
 
 
 /* =========================================================
-   5. BOOKING REQUEST -> WHATSAPP
-   Validates a request and opens WhatsApp with its details. This does
-   not save or confirm a booking.
+   5. BOOKING REQUEST -> API AND WHATSAPP
+   Validates a request, saves it through the API, then offers WhatsApp.
+   Saving a request does not confirm or reserve an appointment.
    ========================================================= */
 const form = document.getElementById('booking-form');
+const pendingKeys = new Map();
+async function requestIdentity(body) {
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(body));
+    const slot = 'booking-' + Array.from(new Uint8Array(digest)).join('-');
+    function reserve() {
+        const now = Date.now();
+        let record = pendingKeys.get(slot);
+        try { record = JSON.parse(localStorage.getItem(slot)) || record; } catch {}
+        if (!record || record.until <= now) {
+            record = {key:crypto.randomUUID(), until:now + 86400000};
+        }
+        pendingKeys.set(slot, record);
+        try { localStorage.setItem(slot, JSON.stringify(record)); } catch {}
+        return {slot, key:record.key};
+    }
+    return navigator.locks ? navigator.locks.request(slot, reserve) : reserve();
+}
+
+const requestButton = form.querySelector('button[type="submit"]');
+requestButton.disabled = true;
+initCalculator().then(() => {
+    requestButton.disabled = false;
+}).catch(() => {
+    vehicleOptions.textContent = 'Prices unavailable. Reload this page to retry.';
+    bookingSummary.textContent = 'Booking unavailable until prices load. Please reload.';
+});
 
 // Turns the current date in the business timezone into the date-input format.
 function toInputDate(date) {
@@ -410,22 +413,33 @@ if (form) {
     function showError(text, field) {
         formMessage.textContent = text;
         formMessage.className = 'form-message error';
-        field.setAttribute('aria-invalid', 'true');
-        field.focus();
+        if (field) {
+            field.setAttribute('aria-invalid', 'true');
+            field.focus();
+        }
     }
 
-    function showSuccess(text) {
+    function showSuccess(text, whatsappUrl) {
         formMessage.textContent = text;
         formMessage.className = 'form-message success';
+        if (whatsappUrl) {
+            const link = document.createElement('a');
+            link.href = whatsappUrl;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.textContent = 'Continue to WhatsApp';
+            formMessage.append(document.createElement('br'), link);
+        }
     }
 
     form.addEventListener('input', (event) => {
         event.target.removeAttribute('aria-invalid');
     });
 
-    form.addEventListener('submit', (event) => {
+    form.addEventListener('submit', async (event) => {
         event.preventDefault();
 
+        if (requestButton.disabled) return;
         const selection = getSelection();
         const name = nameInput.value.trim();
         const phone = normalizeKenyanPhone(phoneInput.value);
@@ -445,6 +459,14 @@ if (form) {
         if (!date) {
             return showError('Pick a date for your booking.', dateInput);
         }
+        const now = new Date();
+        dateInput.min = toInputDate(now);
+        const currentTime = now.toLocaleTimeString('en-GB', {
+            timeZone: BUSINESS_TIME_ZONE, hour: '2-digit', minute: '2-digit'
+        });
+        if (date === dateInput.min && (time || '17:00') < currentTime) {
+            return showError('Choose a later time or another day in Kenya.', timeInput);
+        }
         if (date < dateInput.min) {
             return showError('That date has passed. Pick today or a later date.', dateInput);
         }
@@ -455,26 +477,62 @@ if (form) {
             return showError('Choose a preferred time between 7:00 AM and 5:00 PM Kenya time.', timeInput);
         }
 
-        const lines = [
-            'Hello TariQ CarWash, I would like to request a booking. This is not yet confirmed.',
-            '',
-            'Name: ' + name,
-            'Phone: ' + phone,
-            'Vehicle: ' + selection.vehicleLabel,
-            'Services: ' + selection.items.join(' + '),
-            'Estimated total: ' + formatKES(selection.total),
-            'Requested date: ' + date,
-            'Preferred time: ' + (time || 'Not specified')
-        ];
-        if (notes) {
-            lines.push('Notes: ' + notes);
+        const submitButton = form.querySelector('button[type="submit"]');
+        submitButton.disabled = true;
+        submitButton.textContent = 'Saving request...';
+
+        try {
+            const body = JSON.stringify({
+                    name: name,
+                    phone: phone,
+                    vehicleId: state.vehicle,
+                    packageId: state.packageId,
+                    serviceIds: Array.from(state.extras).sort(),
+                    date: date,
+                    time: time,
+                    notes: notes
+                });
+            const {slot, key} = await requestIdentity(body);
+            const response = await fetch('/api/bookings', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Idempotency-Key': key },
+                body
+            });
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                return showError(result.message || 'We could not save your request. Please try again.');
+            }
+
+            // Briefly reuse the receipt across tabs, even after a successful response.
+            const receipt = {key, until:Date.now() + 60000};
+            pendingKeys.set(slot, receipt);
+            try { localStorage.setItem(slot, JSON.stringify(receipt)); } catch {}
+            const lines = [
+                'Hello TariQ CarWash, I have submitted booking request #' + result.bookingId + '. This is not yet confirmed.',
+                '',
+                'Name: ' + name,
+                'Phone: ' + phone,
+                'Vehicle: ' + result.booking.vehicle,
+                'Services: ' + [result.booking.package ? result.booking.package + ' package' : '']
+                    .concat(result.booking.services)
+                    .filter(Boolean)
+                    .join(' + '),
+                'Estimated total: ' + formatKES(result.booking.estimatedTotal),
+                'Requested date: ' + result.booking.date,
+                'Preferred time: ' + (result.booking.time || 'Not specified')
+            ];
+            if (notes) lines.push('Notes: ' + notes);
+
+            const url = 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(lines.join('\n'));
+            showSuccess('Your request #' + result.bookingId + ' has been saved. It is not confirmed or reserved until we contact you.', url);
+            form.reset();
+        } catch (error) {
+            showError('We could not connect to the booking service. Please try again.');
+        } finally {
+            submitButton.disabled = false;
+            submitButton.textContent = 'Request Booking';
         }
-
-        const url = 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(lines.join('\n'));
-        window.open(url, '_blank', 'noopener');
-
-        showSuccess('Your request is ready in WhatsApp. Press Send to submit it. Your appointment is not confirmed or reserved until we contact you.');
-        form.reset();
     });
 }
 

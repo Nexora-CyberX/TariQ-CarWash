@@ -1,0 +1,73 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { createBooking } = require('../src/booking');
+
+const validRequest = {
+  name: 'Test Customer',
+  phone: '0712 345 678',
+  vehicleId: 'saloon',
+  packageId: 'quick',
+  serviceIds: ['engine'],
+  date: '2027-01-04',
+  time: '09:30',
+  notes: '',
+  total: 1,
+};
+
+test('normalizes contact details and calculates prices on the server', () => {
+  const booking = createBooking(validRequest, '2027-01-01');
+
+  assert.equal(booking.phone, '254712345678');
+  assert.equal(booking.total, 950);
+  assert.equal(booking.vehicleLabel, 'Saloon / hatchback');
+  assert.deepEqual(booking.serviceLabels, ['Engine Wash']);
+});
+
+test('rejects Sundays and requests with unknown services', () => {
+  assert.throws(
+    () => createBooking({ ...validRequest, date: '2027-01-03' }, '2027-01-01'),
+    /Sundays/
+  );
+  assert.throws(
+    () => createBooking({ ...validRequest, serviceIds: ['unknown'] }, '2027-01-01'),
+    /valid services/
+  );
+});
+
+test('rejects package services added again as extras', () => {
+  assert.throws(
+    () => createBooking({ ...validRequest, serviceIds: ['body'] }, '2027-01-01'),
+    /included in the package/
+  );
+});
+
+test('rejects malformed dates and times', () => {
+  assert.throws(
+    () => createBooking({ ...validRequest, date: '2027-02-30' }, '2027-01-01'),
+    /valid booking date/
+  );
+  assert.throws(
+    () => createBooking({ ...validRequest, time: '18:00' }, '2027-01-01'),
+    /between 07:00 and 17:00/
+  );
+});
+
+test('uses Nairobi time for same-day requests including closing time', () => {
+  const now = '2027-01-04T07:00:00Z';
+  assert.throws(() => createBooking(validRequest, now), /later time/);
+  assert.equal(createBooking({...validRequest, time:'10:01'}, now).total, 950);
+  assert.throws(() => createBooking({...validRequest, time:null}, '2027-01-04T14:01:00Z'), /later time/);
+});
+
+test('rejects invalid fields, duplicates, empty selections and past dates', () => {
+  for (const patch of [{phone:'bad'}, {vehicleId:'bus'}, {packageId:'invalid'},
+    {packageId:null,serviceIds:[]}, {serviceIds:['engine','engine']},
+    {notes:'a'.repeat(501)}, {date:'2026-12-12'}, {time:'06:59'}]) {
+    assert.throws(() => createBooking({...validRequest,...patch}, '2027-01-01'), {status:400});
+  }
+});
+test('prices packages and extras across vehicles', () => {
+  for (const [vehicleId,total] of [['saloon',950],['suv',1250],['van',1600]]) {
+    assert.equal(createBooking({...validRequest,vehicleId}, '2027-01-01').total,total);
+  }
+});

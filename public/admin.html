@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bookings | TariQ CarWash</title><link rel="stylesheet" href="/css/admin.css"><script defer src="/js/admin.js"></script></head>
+<body><header>TariQ CarWash <button id="logout" hidden>Sign out</button></header>
+<main><h1>Booking requests</h1>
+<form id="login"><label>Username<input id="username" required autocomplete="username"></label><label>Staff password<input type="password" autocomplete="current-password" required id="password"></label><button>Sign in</button></form>
+<p role="status" id="message"></p>
+<section id="desk" hidden>
+<details id="settings"><summary>Bay setup and pricing</summary>
+<form id="bays"><label>Physical bay number<input required type="number" min="1" max="1000" id="bay"></label><button>Add bay</button><span id="configured"></span></form>
+<form id="rates"><label>Service or package<select id="rate"></select></label><label id="unit">Price<input type="number" min="1" required id="amount"></label><button>Save rate</button></form>
+</details>
+<form id="filters"><label>Customer, phone or ID<input id="q" maxlength="100"></label><label>Requested date<input type="date" id="date"></label>
+<label>Status<select id="status"><option value="">All requests</option></select></label><button>Search</button><button type="reset">Clear</button></form>
+<div id="list"></div><nav><button id="prev">Previous</button> <span id="page"></span> <button id="next">Next</button></nav>
+</section></main></body></html>

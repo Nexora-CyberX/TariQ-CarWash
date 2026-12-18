@@ -80,7 +80,7 @@
 
         <!-- NEW: prices and total calculator.
              The empty <div>s below are filled in by JavaScript (feature 6)
-             using the prices written at the top of script.js. -->
+             using prices from the booking API. -->
         <section id="prices">
             <h2>Prices</h2>
             <p class="section-intro">Choose your vehicle type, then pick a package or individual services to see your total.</p>
@@ -108,9 +108,9 @@
         <section id="contact">
             <h2>Contact</h2>
             <p>Send a booking request and we will contact you to confirm availability.</p>
-            <p class="booking-note">Submitting is a request only; it does not reserve or confirm a time. For now, this form opens WhatsApp. Your request is sent only after you press Send.</p>
+            <p class="booking-note">Submitting saves a request for us to review; it does not reserve or confirm a time. You can also continue to WhatsApp after saving.</p>
 
-            <!-- Booking form. JavaScript (feature 5) checks it and sends it to WhatsApp -->
+            <!-- JavaScript validates the form and sends it to the booking API. -->
             <form id="booking-form" novalidate>
                 <div class="form-row">
                     <span class="form-label">Your selection</span>
@@ -125,7 +125,7 @@
 
                 <div class="form-row">
                     <label for="phone">Phone number</label>
-                    <input type="tel" id="phone" name="phone" placeholder="0712 345 678" autocomplete="tel" inputmode="tel" maxlength="20" required>
+                    <input type="tel" id="phone" name="phone" placeholder="Your Phone Number" autocomplete="tel" inputmode="tel" maxlength="20" required>
                 </div>
 
                 <div class="form-row-split">
@@ -147,7 +147,7 @@
 
                 <p id="form-message" class="form-message" role="status"></p>
 
-                <button type="submit">Continue to WhatsApp request</button>
+                <button type="submit">Request Booking</button>
             </form>
 
             <!-- NEW: M-Pesa details. Change the till number and name here.
