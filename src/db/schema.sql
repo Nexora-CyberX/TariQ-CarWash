@@ -41,6 +41,14 @@ CREATE TABLE IF NOT EXISTS bays (id integer PRIMARY KEY CHECK(id BETWEEN 1 AND 1
 ALTER TABLE booking_requests ADD COLUMN IF NOT EXISTS bay integer REFERENCES bays;
 ALTER TABLE booking_requests ADD COLUMN IF NOT EXISTS starts time;
 ALTER TABLE booking_requests ADD COLUMN IF NOT EXISTS ends time;
+ALTER TABLE booking_requests ADD COLUMN IF NOT EXISTS whatsapp_updates_opt_in boolean NOT NULL DEFAULT false;
+ALTER TABLE booking_requests ADD COLUMN IF NOT EXISTS whatsapp_completion_notification_status text NOT NULL DEFAULT 'not_sent';
+ALTER TABLE booking_requests ADD COLUMN IF NOT EXISTS whatsapp_completion_notification_error text;
+ALTER TABLE booking_requests ADD COLUMN IF NOT EXISTS whatsapp_completion_message_id text;
+ALTER TABLE booking_requests ADD COLUMN IF NOT EXISTS whatsapp_completion_notified_at timestamptz;
+ALTER TABLE booking_requests DROP CONSTRAINT IF EXISTS booking_requests_whatsapp_completion_status_check;
+ALTER TABLE booking_requests ADD CONSTRAINT booking_requests_whatsapp_completion_status_check
+  CHECK (whatsapp_completion_notification_status IN ('not_sent','pending','sending','accepted','failed'));
 ALTER TABLE booking_requests DROP CONSTRAINT IF EXISTS valid_slot;
 ALTER TABLE booking_requests ADD CONSTRAINT valid_slot CHECK (
   status NOT IN ('confirmed','in_progress') OR

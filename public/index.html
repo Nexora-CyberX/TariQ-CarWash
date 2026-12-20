@@ -108,7 +108,7 @@
         <section id="contact">
             <h2>Contact</h2>
             <p>Send a booking request and we will contact you to confirm availability.</p>
-            <p class="booking-note">Submitting saves a request for us to review; it does not reserve or confirm a time. You can also continue to WhatsApp after saving.</p>
+            <p class="booking-note">Submitting saves a request for us to review; it does not reserve or confirm a time. After saving, WhatsApp opens with the details ready to send. Tap Send in WhatsApp to submit them.</p>
 
             <!-- JavaScript validates the form and sends it to the booking API. -->
             <form id="booking-form" novalidate>
@@ -143,6 +143,13 @@
                 <div class="form-row">
                     <label for="notes">Notes (optional)</label>
                     <textarea id="notes" name="notes" rows="3" maxlength="500" placeholder="Car model, number plate, anything we should know"></textarea>
+                </div>
+
+                <div class="form-row">
+                    <label class="whatsapp-opt-in" for="whatsapp-updates">
+                        <input type="checkbox" id="whatsapp-updates" name="whatsappUpdatesOptIn">
+                        <span>I agree to receive booking status updates from TariQ CarWash via WhatsApp.</span>
+                    </label>
                 </div>
 
                 <p id="form-message" class="form-message" role="status"></p>

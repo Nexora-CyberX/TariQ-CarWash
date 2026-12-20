@@ -62,9 +62,15 @@ test('uses Nairobi time for same-day requests including closing time', () => {
 test('rejects invalid fields, duplicates, empty selections and past dates', () => {
   for (const patch of [{phone:'bad'}, {vehicleId:'bus'}, {packageId:'invalid'},
     {packageId:null,serviceIds:[]}, {serviceIds:['engine','engine']},
-    {notes:'a'.repeat(501)}, {date:'2026-12-12'}, {time:'06:59'}]) {
+    {notes:'a'.repeat(501)}, {date:'2026-12-12'}, {time:'06:59'},
+    {whatsappUpdatesOptIn:'yes'}]) {
     assert.throws(() => createBooking({...validRequest,...patch}, '2027-01-01'), {status:400});
   }
+});
+
+test('stores explicit WhatsApp update consent and defaults old requests to no consent', () => {
+  assert.equal(createBooking(validRequest, '2027-01-01').whatsappUpdatesOptIn, false);
+  assert.equal(createBooking({...validRequest,whatsappUpdatesOptIn:true}, '2027-01-01').whatsappUpdatesOptIn, true);
 });
 test('prices packages and extras across vehicles', () => {
   for (const [vehicleId,total] of [['saloon',950],['suv',1250],['van',1600]]) {

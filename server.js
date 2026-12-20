@@ -84,8 +84,9 @@ app.post('/api/bookings', async (req, res) => {
     const result = await pool.query(
       `INSERT INTO booking_requests
         (customer_name, phone, vehicle_id, package_id, service_ids,
-         estimated_total, requested_date, preferred_time, notes, request_key)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+         estimated_total, requested_date, preferred_time, notes, request_key,
+         whatsapp_updates_opt_in)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
        ON CONFLICT (request_key) DO NOTHING
        RETURNING id`,
       [
@@ -99,6 +100,7 @@ app.post('/api/bookings', async (req, res) => {
         booking.time,
         booking.notes,
         key,
+        booking.whatsappUpdatesOptIn,
       ]
     );
 
@@ -109,9 +111,10 @@ app.post('/api/bookings', async (req, res) => {
         `SELECT id,estimated_total FROM booking_requests WHERE request_key=$1 AND customer_name=$2
          AND phone=$3 AND vehicle_id=$4 AND package_id IS NOT DISTINCT FROM $5
          AND service_ids=$6 AND requested_date=$7
-         AND preferred_time IS NOT DISTINCT FROM $8 AND notes=$9`,
+         AND preferred_time IS NOT DISTINCT FROM $8 AND notes=$9 AND whatsapp_updates_opt_in=$10`,
         [key, booking.name, booking.phone, booking.vehicleId, booking.packageId,
-         booking.serviceIds, booking.date, booking.time, booking.notes]);
+         booking.serviceIds, booking.date, booking.time, booking.notes,
+         booking.whatsappUpdatesOptIn]);
       id = existing.rows[0]?.id;
       if (id) booking.total = existing.rows[0].estimated_total;
       if (!id) return res.status(409).json({success:false, message:'This request key was already used for different details.'});

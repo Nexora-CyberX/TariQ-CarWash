@@ -16,7 +16,7 @@
 
 
 // WhatsApp number in international format, without "+" or spaces.
-const WHATSAPP_NUMBER = '254792282547';
+const WHATSAPP_NUMBER = '254792750254';
 const BUSINESS_TIME_ZONE = 'Africa/Nairobi';
 
 // Opening hours on a 24-hour clock. 0 = Sunday, 1 = Monday ... 6 = Saturday.
@@ -350,7 +350,7 @@ async function initCalculator() {
 
 /* =========================================================
    5. BOOKING REQUEST -> API AND WHATSAPP
-   Validates a request, saves it through the API, then offers WhatsApp.
+   Validates and saves a request, then opens WhatsApp for the customer to send it.
    Saving a request does not confirm or reserve an appointment.
    ========================================================= */
 const form = document.getElementById('booking-form');
@@ -419,17 +419,9 @@ if (form) {
         }
     }
 
-    function showSuccess(text, whatsappUrl) {
+    function showSuccess(text) {
         formMessage.textContent = text;
         formMessage.className = 'form-message success';
-        if (whatsappUrl) {
-            const link = document.createElement('a');
-            link.href = whatsappUrl;
-            link.target = '_blank';
-            link.rel = 'noopener noreferrer';
-            link.textContent = 'Continue to WhatsApp';
-            formMessage.append(document.createElement('br'), link);
-        }
     }
 
     form.addEventListener('input', (event) => {
@@ -480,11 +472,16 @@ if (form) {
         const submitButton = form.querySelector('button[type="submit"]');
         submitButton.disabled = true;
         submitButton.textContent = 'Saving request...';
+        let whatsappWindow = null;
+        let bookingSaved = false;
 
         try {
+            whatsappWindow = window.open('about:blank', '_blank');
+            if (whatsappWindow) whatsappWindow.opener = null;
             const body = JSON.stringify({
                     name: name,
                     phone: phone,
+                    whatsappUpdatesOptIn: document.getElementById('whatsapp-updates').checked,
                     vehicleId: state.vehicle,
                     packageId: state.packageId,
                     serviceIds: Array.from(state.extras).sort(),
@@ -503,6 +500,7 @@ if (form) {
             if (!response.ok || !result.success) {
                 return showError(result.message || 'We could not save your request. Please try again.');
             }
+            bookingSaved = true;
 
             // Briefly reuse the receipt across tabs, even after a successful response.
             const receipt = {key, until:Date.now() + 60000};
@@ -525,11 +523,19 @@ if (form) {
             if (notes) lines.push('Notes: ' + notes);
 
             const url = 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(lines.join('\n'));
-            showSuccess('Your request #' + result.bookingId + ' has been saved. It is not confirmed or reserved until we contact you.', url);
+            showSuccess('Your request #' + result.bookingId + ' has been saved. It is not confirmed or reserved until we contact you. WhatsApp is opening so you can send the details.');
             form.reset();
+            if (whatsappWindow && !whatsappWindow.closed) {
+                whatsappWindow.location.href = url;
+            } else {
+                window.location.assign(url);
+            }
         } catch (error) {
             showError('We could not connect to the booking service. Please try again.');
         } finally {
+            if (!bookingSaved && whatsappWindow && !whatsappWindow.closed) {
+                whatsappWindow.close();
+            }
             submitButton.disabled = false;
             submitButton.textContent = 'Request Booking';
         }

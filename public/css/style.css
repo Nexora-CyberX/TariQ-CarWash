@@ -537,6 +537,20 @@ header.scrolled nav {
     font-weight: 600;
 }
 
+#booking-form .whatsapp-opt-in {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-weight: 400;
+}
+
+#booking-form .whatsapp-opt-in input[type="checkbox"] {
+    flex: 0 0 auto;
+    width: auto;
+    margin: 3px 0 0;
+    padding: 0;
+}
+
 #booking-form input,
 #booking-form select,
 #booking-form textarea {

@@ -138,6 +138,13 @@ function createBooking(body, now = new Date(), pricing = catalog) {
   const notes = typeof body.notes === 'string' ? body.notes.trim() : '';
   if (notes.length > 500) throw invalid('Notes must be 500 characters or fewer.');
 
+  const whatsappUpdatesOptIn = body.whatsappUpdatesOptIn === undefined
+    ? false
+    : body.whatsappUpdatesOptIn;
+  if (typeof whatsappUpdatesOptIn !== 'boolean') {
+    throw invalid('WhatsApp update permission must be true or false.');
+  }
+
   const pkg = packageId ? PACKAGES[packageId] : null;
   const total = (pkg ? packagePrice(pkg, vehicleId, SERVICES) : 0) +
     serviceIds.reduce((sum, id) => sum + SERVICES[id].prices[vehicleId], 0);
@@ -155,6 +162,7 @@ function createBooking(body, now = new Date(), pricing = catalog) {
     date,
     time,
     notes,
+    whatsappUpdatesOptIn,
   };
 }
 
