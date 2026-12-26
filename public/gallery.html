@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Before-and-after service photos and details for TariQ CarWash.">
+    <title>Service Gallery | TariQ CarWash</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/gallery-detail.css">
+    <script defer src="/js/gallery-detail.js"></script>
+</head>
+<body>
+    <header class="service-gallery-header">
+        <a class="brand" href="/#home">
+            <svg class="brand-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5C12 2.5 5 10.2 5 15a7 7 0 0 0 14 0c0-4.8-7-12.5-7-12.5z"/></svg>
+            <span>TariQ CarWash</span>
+        </a>
+        <a class="back-to-services" href="/#services">All services</a>
+    </header>
+
+    <main class="service-gallery-main">
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+            <a href="/#services">Services</a>
+            <span aria-hidden="true">/</span>
+            <span id="breadcrumb-current" aria-current="page">Gallery</span>
+        </nav>
+
+        <h1 id="service-title">Service gallery</h1>
+        <p id="service-error" class="service-error" role="status" hidden></p>
+
+        <div id="service-content" hidden>
+            <p id="service-description" class="service-description"></p>
+            <section class="before-after" aria-labelledby="before-after-title">
+                <h2 id="before-after-title">Before and after</h2>
+                <div class="comparison-grid">
+                    <figure class="comparison-panel">
+                        <img id="before-image" class="comparison-image" alt="" loading="lazy" decoding="async">
+                        <figcaption>Before service</figcaption>
+                    </figure>
+                    <figure class="comparison-panel">
+                        <img id="after-image" class="comparison-image" alt="" loading="lazy" decoding="async">
+                        <figcaption>After service</figcaption>
+                    </figure>
+                </div>
+            </section>
+
+            <a class="gallery-book-link" href="/#prices">View prices and request a booking</a>
+        </div>
+    </main>
+</body>
+</html>

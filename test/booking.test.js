@@ -77,3 +77,44 @@ test('prices packages and extras across vehicles', () => {
     assert.equal(createBooking({...validRequest,vehicleId}, '2027-01-01').total,total);
   }
 });
+
+test('applies the matching package rate to individually selected services', () => {
+  const { catalog } = require('../src/booking');
+  for (const pkg of catalog.packages) {
+    for (const vehicleId of ['saloon', 'suv', 'van']) {
+      const request = { ...validRequest, vehicleId };
+      const individualBooking = createBooking({
+        ...request,
+        packageId: null,
+        serviceIds: [...pkg.includes].reverse(),
+      }, '2027-01-01');
+      const packageBooking = createBooking({
+        ...request,
+        packageId: pkg.id,
+        serviceIds: [],
+      }, '2027-01-01');
+
+      assert.equal(individualBooking.total, packageBooking.total);
+      assert.equal(individualBooking.packageId, pkg.id);
+      assert.equal(individualBooking.packageLabel, pkg.name);
+      assert.deepEqual(individualBooking.serviceIds, []);
+    }
+  }
+  assert.equal(createBooking({
+    ...validRequest,
+    packageId: null,
+    serviceIds: catalog.packages.find((pkg) => pkg.id === 'full').includes,
+  }, '2027-01-01').total, 1700);
+});
+
+test('upgrades a package and extras to a matching larger package rate', () => {
+  const booking = createBooking({
+    ...validRequest,
+    packageId: 'quick',
+    serviceIds: ['engine', 'carpet'],
+  }, '2027-01-01');
+
+  assert.equal(booking.total, 1700);
+  assert.equal(booking.packageId, 'full');
+  assert.deepEqual(booking.serviceIds, []);
+});

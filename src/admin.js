@@ -8,6 +8,7 @@ const attempts = new Map();
 const lifetime = 8 * 60 * 60 * 1000;
 const digest = value => createHash('sha256').update(value).digest();
 const statuses = ['pending','contacted','confirmed','in_progress','completed','cancelled'];
+const {normalizePhoneSearch} = require('./phone');
 
 router.use((req,res,next) => {
   res.set('Cache-Control','no-store');
@@ -81,6 +82,13 @@ router.get('/bookings',async (req,res) => {
   const {q='',status='',date='',page='0'} = req.query;
   if (![q,status,date,page].every(v => typeof v==='string') || q.length>100 ||
       (status && !statuses.includes(status)) || !/^\d{1,6}$/.test(page)) return res.sendStatus(400);
+  const searchText = q.trim();
+  const phoneSearch = normalizePhoneSearch(searchText);
+  const phoneDigits = /^[+\d\s().-]+$/.test(searchText)
+    ? searchText.replace(/\D/g,'')
+    : '';
+  const phoneVariants = phoneSearch ? [phoneSearch] : phoneDigits ? [phoneDigits] : [];
+  const phonePrefix = phoneVariants[0] || '';
   const result = await pool.query(`
     SELECT id,customer_name,phone,vehicle_id,package_id,service_ids,estimated_total,
       to_char(requested_date,'YYYY-MM-DD') AS day, preferred_time,notes,status,bay,starts,ends,
@@ -90,9 +98,11 @@ router.get('/bookings',async (req,res) => {
         (whatsapp_completion_notification_status='sending'
           AND updated_at < NOW()-interval '1 minute')) AS whatsapp_completion_notification_retryable
     FROM booking_requests WHERE
-      ($1='' OR strpos(lower(customer_name),lower($1))>0 OR strpos(phone,$1)>0 OR id::text=$1)
+      ($1='' OR strpos(lower(customer_name),lower($1))>0 OR
+       strpos(phone,$1)>0 OR ($4<>'' AND strpos(phone,$4)>0) OR
+       ($5<>'' AND strpos(phone,$5)>0) OR id::text=$1)
       AND ($2='' OR status=$2) AND ($3='' OR requested_date::text=$3)
-    ORDER BY id DESC LIMIT 26 OFFSET $4`,[q.trim(),status,date,Number(page)*25]);
+    ORDER BY id DESC LIMIT 26 OFFSET $6`,[searchText,status,date,phonePrefix,phoneDigits,Number(page)*25]);
   const bays = (await pool.query('SELECT id FROM bays ORDER BY id')).rows.map(r=>r.id);
   res.json({statuses,bays,more:result.rows.length>25,bookings:result.rows.slice(0,25)});
 });

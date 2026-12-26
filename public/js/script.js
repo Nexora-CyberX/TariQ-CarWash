@@ -204,24 +204,46 @@ function packagePrice(pkg) {
     return Math.max(1, Math.round(discounted / 50)) * 50;
 }
 
+function findMatchingPackage(serviceIds) {
+    if (serviceIds.length === 0) return null;
+    const selected = new Set(serviceIds);
+    return PACKAGES.find((pkg) =>
+        pkg.includes.length === selected.size && pkg.includes.every((id) => selected.has(id))
+    ) || null;
+}
+
 // Works out what is chosen and the total. Used by the total bar,
 // the booking form and the WhatsApp message.
 function getSelection() {
-    const pkg = state.packageId ? findPackage(state.packageId) : null;
+    const selectedPackage = state.packageId ? findPackage(state.packageId) : null;
+    const selectedServiceIds = [
+        ...(selectedPackage ? selectedPackage.includes : []),
+        ...state.extras
+    ];
+    const matchingPackage = findMatchingPackage(selectedServiceIds);
+    const pkg = matchingPackage || selectedPackage;
+    const extras = matchingPackage ? [] : Array.from(state.extras);
     const items = [];
-    let total = 0;
+    let total = pkg ? packagePrice(pkg) : 0;
 
     if (pkg) {
         items.push(pkg.name + ' package');
-        total += packagePrice(pkg);
     }
-    state.extras.forEach((id) => {
+    extras.forEach((id) => {
         items.push(findService(id).name);
         total += servicePrice(id);
     });
 
     const vehicle = VEHICLES.find((v) => v.id === state.vehicle);
-    return { items: items, total: total, vehicleLabel: vehicle.label };
+    return {
+        items: items,
+        total: total,
+        vehicleLabel: vehicle.label,
+        packageId: pkg ? pkg.id : null,
+        serviceIds: extras,
+        packageLabel: pkg ? pkg.name : null,
+        autoMatched: Boolean(matchingPackage && matchingPackage.id !== state.packageId)
+    };
 }
 
 const vehicleOptions = document.getElementById('vehicle-options');
@@ -244,10 +266,17 @@ function buildPriceList() {
 
     packageList.innerHTML = PACKAGES.map((pkg) => `
         <button type="button" class="package-card" data-package="${pkg.id}" aria-pressed="false">
-            <span class="package-name">${pkg.name}</span>
-            <span class="package-includes">${pkg.includes.map((id) => findService(id).name).join(', ')}</span>
-            <span class="package-price"></span>
-            <span class="package-save"></span>
+            <span class="package-card-heading">
+                <span class="package-name">${pkg.name}</span>
+                <span class="package-choice">Choose</span>
+            </span>
+            <span class="package-includes" role="list">${pkg.includes.map((id) =>
+                `<span class="package-included-item" role="listitem">${findService(id).name}</span>`
+            ).join('')}</span>
+            <span class="package-card-price-row">
+                <span class="package-price"></span>
+                <span class="package-save"></span>
+            </span>
         </button>
     `).join('');
 
@@ -264,6 +293,7 @@ function buildPriceList() {
 function updatePrices() {
     const pkg = state.packageId ? findPackage(state.packageId) : null;
     const included = pkg ? pkg.includes : [];
+    const selection = getSelection();
 
     // If a package already covers a ticked service, untick it as an extra
     included.forEach((id) => state.extras.delete(id));
@@ -274,7 +304,13 @@ function updatePrices() {
         const saving = packageFullPrice(cardPackage) - packagePrice(cardPackage);
         card.querySelector('.package-price').textContent = formatKES(packagePrice(cardPackage));
         card.querySelector('.package-save').textContent = 'Save ' + formatKES(saving);
-        card.setAttribute('aria-pressed', String(card.dataset.package === state.packageId));
+        const selected = !selection.autoMatched && card.dataset.package === state.packageId;
+        const matched = selection.autoMatched && card.dataset.package === selection.packageId;
+        card.setAttribute('aria-pressed', String(selected));
+        card.classList.toggle('is-matched', matched);
+        card.querySelector('.package-choice').textContent = selected
+            ? 'Selected'
+            : matched ? 'Matched' : 'Choose';
     });
 
     // Service checkboxes: price, or "Included" if the package covers it
@@ -290,11 +326,10 @@ function updatePrices() {
     });
 
     // Total bar
-    const selection = getSelection();
     totalEl.textContent = formatKES(selection.total);
-    selectionSummary.textContent = selection.items.length
-        ? selection.items.join(' + ')
-        : 'Nothing selected yet';
+    selectionSummary.textContent = selection.autoMatched
+        ? selection.packageLabel + ' price applied to matching services'
+        : selection.items.length ? selection.items.join(' + ') : 'Nothing selected yet';
 
     // Booking form summary
     if (bookingSummary) {
@@ -302,6 +337,7 @@ function updatePrices() {
         if (selection.items.length) {
             bookingSummary.innerHTML =
                 '<strong>' + selection.vehicleLabel + ':</strong> ' + selection.items.join(' + ') +
+                (selection.autoMatched ? ' <span>— matching package price applied</span>' : '') +
                 '<br>Estimated total: <strong>' + formatKES(selection.total) + '</strong>' +
                 ' <a href="#prices">Change</a>';
         } else {
@@ -483,8 +519,8 @@ if (form) {
                     phone: phone,
                     whatsappUpdatesOptIn: document.getElementById('whatsapp-updates').checked,
                     vehicleId: state.vehicle,
-                    packageId: state.packageId,
-                    serviceIds: Array.from(state.extras).sort(),
+                    packageId: selection.packageId,
+                    serviceIds: selection.serviceIds.sort(),
                     date: date,
                     time: time,
                     notes: notes
@@ -544,52 +580,7 @@ if (form) {
 
 
 /* =========================================================
-   7. COPY THE M-PESA TILL NUMBER
-   One tap copies the number, so customers can paste it into M-Pesa
-   without typing mistakes.
-   ========================================================= */
-const copyButton = document.getElementById('copy-mpesa');
-const mpesaNumber = document.getElementById('mpesa-number');
-const copyStatus = document.getElementById('copy-status');
-
-// Older way of copying, used if the browser doesn't support the newer one
-function copyFallback(text) {
-    const temp = document.createElement('textarea');
-    temp.value = text;
-    document.body.appendChild(temp);
-    temp.select();
-    const worked = document.execCommand('copy');
-    temp.remove();
-    return worked;
-}
-
-if (copyButton && mpesaNumber) {
-    copyButton.addEventListener('click', async () => {
-        const number = mpesaNumber.textContent.trim();
-        let copied = false;
-
-        try {
-            // "await" waits for the copy to finish before moving on
-            await navigator.clipboard.writeText(number);
-            copied = true;
-        } catch (error) {
-            copied = copyFallback(number);
-        }
-
-        copyButton.textContent = copied ? 'Copied' : 'Copy failed';
-        copyStatus.textContent = copied ? 'Till number copied' : 'Could not copy. Select the number and copy it yourself.';
-
-        // Put the button text back after 2 seconds
-        setTimeout(() => {
-            copyButton.textContent = 'Copy';
-            copyStatus.textContent = '';
-        }, 2000);
-    });
-}
-
-
-/* =========================================================
-   8. NAVIGATION: PHONE MENU AND SCROLL EFFECT
+   7. NAVIGATION: PHONE MENU AND SCROLL EFFECT
    - The menu button opens and closes the menu on phones.
    - The header gets a "scrolled" class once you scroll down,
      and CSS uses it to add a stronger shadow and a slimmer bar.

@@ -16,7 +16,7 @@
                 <span>TariQ CarWash</span>
             </a>
 
-            <!-- Menu button: only visible on phones. JavaScript (feature 8) opens and closes the menu -->
+            <!-- Menu button: only visible on phones. JavaScript (feature 7) opens and closes the menu -->
             <button type="button" id="menu-toggle" class="menu-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Open menu">
                 <span></span><span></span><span></span>
             </button>
@@ -46,35 +46,41 @@
         <section id="services">
             <h2>Our Services</h2>
 
-            <article class="body-wash">
+            <a class="service-card body-wash" href="/gallery.html?service=body" aria-label="View Body Wash gallery">
                 <h3>Body Wash</h3>
                 <p>Professional exterior vehicle cleaning.</p>
-            </article>
+                <span class="service-action">View service gallery</span>
+            </a>
 
-            <article class="engine-wash">
+            <a class="service-card engine-wash" href="/gallery.html?service=engine" aria-label="View Engine Wash gallery">
                 <h3>Engine Wash</h3>
                 <p>Careful and detailed engine bay cleaning.</p>
-            </article>
+                <span class="service-action">View service gallery</span>
+            </a>
 
-            <article class="vacuum-cleaning">
+            <a class="service-card vacuum-cleaning" href="/gallery.html?service=vacuum" aria-label="View Vacuum Cleaning gallery">
                 <h3>Vacuum Cleaning</h3>
                 <p>Interior dust and dirt removal.</p>
-            </article>
+                <span class="service-action">View service gallery</span>
+            </a>
 
-            <article class="polishing-buffing">
+            <a class="service-card polishing-buffing" href="/gallery.html?service=polish" aria-label="View Polishing and Buffing gallery">
                 <h3>Polishing &amp; Buffing</h3>
                 <p>Restore your vehicle's exterior shine.</p>
-            </article>
+                <span class="service-action">View service gallery</span>
+            </a>
 
-            <article class="carpet-cleaning">
+            <a class="service-card carpet-cleaning" href="/gallery.html?service=carpet" aria-label="View Carpet Cleaning gallery">
                 <h3>Carpet Cleaning</h3>
                 <p>Deep cleaning of your vehicle's carpets and upholstery.</p>
-            </article>
+                <span class="service-action">View service gallery</span>
+            </a>
             
-            <article class="leather-cleaning">
+            <a class="service-card leather-cleaning" href="/gallery.html?service=leather" aria-label="View Leather Cleaning gallery">
                 <h3>Leather Cleaning</h3>
                 <p>Cleaning and care for leather seats and interiors.</p>
-            </article>
+                <span class="service-action">View service gallery</span>
+            </a>
 
         </section>
 
@@ -157,19 +163,20 @@
                 <button type="submit">Request Booking</button>
             </form>
 
-            <!-- NEW: M-Pesa details. Change the till number and name here.
-                 JavaScript (feature 7) makes the Copy button work. -->
-            <div class="mpesa-card">
-                <h3>Pay with M-Pesa</h3>
-                <p>Lipa na M-Pesa, Buy Goods and Services</p>
-                <div class="mpesa-row">
-                    <span class="mpesa-label">Till number</span>
-                    <strong id="mpesa-number" class="mpesa-number">8085704</strong>
-                    <button type="button" id="copy-mpesa" class="copy-button">Copy</button>
-                </div>
-                <p>Use Buy Goods and Services and enter the till number above.</p>
-                <span id="copy-status" class="visually-hidden" role="status"></span>
-            </div>
+            <ul class="contact-options" aria-label="Direct contact options">
+                <li>
+                    <a class="contact-link" href="tel:+254792750254">
+                        <span class="contact-link-label">Call us</span>
+                        <span>0792 750 254</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="contact-link" href="https://wa.me/254792750254">
+                        <span class="contact-link-label">Chat on WhatsApp</span>
+                        <span>0792 750 254</span>
+                    </a>
+                </li>
+            </ul>
         </section>
     </main>
 

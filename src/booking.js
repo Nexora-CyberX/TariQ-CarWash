@@ -55,6 +55,14 @@ function packagePrice(pkg, vehicleId, SERVICES) {
   return Math.max(1, Math.round((fullPrice * (1 - pkg.discount)) / 50)) * 50;
 }
 
+function findMatchingPackage(serviceIds, PACKAGES) {
+  if (serviceIds.length === 0) return null;
+  const selected = new Set(serviceIds);
+  return Object.entries(PACKAGES).find(([, pkg]) =>
+    pkg.includes.length === selected.size && pkg.includes.every((id) => selected.has(id))
+  ) || null;
+}
+
 function createBooking(body, now = new Date(), pricing = catalog) {
   const SERVICES = Object.fromEntries(pricing.services.map(x=>[x.id,x]));
   const PACKAGES = Object.fromEntries(pricing.packages.map(x=>[x.id,x]));
@@ -77,7 +85,7 @@ function createBooking(body, now = new Date(), pricing = catalog) {
     throw invalid('Choose a valid vehicle type.');
   }
 
-  const packageId = body.packageId === undefined || body.packageId === null
+  let packageId = body.packageId === undefined || body.packageId === null
     ? null
     : body.packageId;
   if (packageId !== null && (
@@ -86,7 +94,7 @@ function createBooking(body, now = new Date(), pricing = catalog) {
     throw invalid('Choose a valid package.');
   }
 
-  const serviceIds = body.serviceIds === undefined ? [] : body.serviceIds;
+  let serviceIds = body.serviceIds === undefined ? [] : body.serviceIds;
   if (!Array.isArray(serviceIds) || serviceIds.some((id) =>
     typeof id !== 'string' || !Object.prototype.hasOwnProperty.call(SERVICES, id)
   )) {
@@ -97,6 +105,15 @@ function createBooking(body, now = new Date(), pricing = catalog) {
   }
   if (packageId && serviceIds.some((id) => PACKAGES[packageId].includes.includes(id))) {
     throw invalid('A service included in the package cannot also be added separately.');
+  }
+  const selectedServiceIds = [
+    ...(packageId ? PACKAGES[packageId].includes : []),
+    ...serviceIds,
+  ];
+  const matchingPackage = findMatchingPackage(selectedServiceIds, PACKAGES);
+  if (matchingPackage) {
+    packageId = matchingPackage[0];
+    serviceIds = [];
   }
   if (!packageId && serviceIds.length === 0) {
     throw invalid('Choose at least one service or package.');

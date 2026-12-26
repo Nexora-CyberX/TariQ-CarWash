@@ -35,7 +35,7 @@ The application is full-stack: Express serves the customer and staff pages and t
 
 ## Current status
 
-The customer site includes a responsive navigation menu, service cards, a vehicle-based price calculator, a booking form, WhatsApp follow-up, M-Pesa till-number copy button, opening-hours status and back-to-top control. Booking requests are validated by the Express API and saved in PostgreSQL. Staff can manage bookings, bays and rates through the authenticated admin page. A dedicated gallery and visible direct phone/WhatsApp contact link or business location have not yet been added.
+The customer site includes a responsive navigation menu, service cards linking to dedicated service gallery pages, a vehicle-based price calculator, a booking form, WhatsApp follow-up, direct phone and WhatsApp contact links, opening-hours status and back-to-top control. Each service gallery displays its supplied before-and-after photo pair and a service description. Booking requests are validated by the Express API and saved in PostgreSQL. Staff can manage bookings, bays and rates through the authenticated admin page. A business location has not been published because no confirmed location was provided.
 
 The hero photograph is stored locally at `public/images/hero1.jpg`. The project continues to use plain HTML, CSS and browser JavaScript without a frontend framework.
 
@@ -49,11 +49,15 @@ Install dependencies with `npm install`. Create a PostgreSQL database, copy `.en
 server.js
 public/
   index.html
+  gallery.html
   admin.html
   css/
+    gallery-detail.css
   images/
+    gallery/
   icons/
   js/
+    gallery-detail.js
 src/
   accounts.js
   admin.js
@@ -75,11 +79,12 @@ docs/
 
 ## Important notes
 
-- Confirmed business details: TariQ CarWash; prices shown in the calculator; Monday to Saturday, 7:00 AM–5:00 PM Kenya time; Sunday closed; WhatsApp `0792750254`; M-Pesa Buy Goods and Services till `8085704`.
+- Confirmed business details: TariQ CarWash; prices shown in the calculator; Monday to Saturday, 7:00 AM–5:00 PM Kenya time; Sunday closed; WhatsApp `0792750254`.
 - Do not commit passwords, API keys, database credentials or customer information.
 - Booking requests are stored with `pending` status. Saving a request does not confirm or reserve an appointment; after saving, WhatsApp opens with a prefilled follow-up that the customer must send.
 - Customers can optionally consent to WhatsApp booking-status updates. When an opted-in booking is marked `completed`, the server submits a WhatsApp Business Platform template message. WhatsApp must accept it; this app does not receive final delivery/read receipts.
 - The server calculates prices from its own catalog and does not trust totals sent by the browser.
+- Selecting individual services that exactly match a package applies that package's price automatically. Services beyond a package match are charged at their regular rate.
 
 ## WhatsApp completion notifications
 
@@ -93,7 +98,7 @@ Run npm run migrate before starting the upgraded application. The migration seed
 
 Run npm run staff:add -- mary to create an individual staff login. Save the generated password privately. All staff have the same permissions. Staff passwords use salted scrypt hashes. Eight-hour sessions persist in PostgreSQL across restarts. Use HTTPS and NODE_ENV=production for public deployment. Keep .env private.
 
-Open /admin.html. The dashboard shows all-time booking totals by status, independent of the list filters. In Bay setup and pricing, register each physical bay once by number. Leave the list empty to disable confirmation. Choose a bay and a start and finish time in Kenya time on the requested day for confirmed or in-progress appointments. Overlapping active appointments in one bay are blocked. Completing or cancelling releases the bay. When a booking is marked completed, an opted-in customer receives the configured WhatsApp template notification.
+Open /admin.html. The dashboard shows all-time booking totals by status, independent of the list filters. Search by customer name, Kenyan phone number or booking ID. In Bay setup and pricing, register each physical bay once by number. Leave the list empty to disable confirmation. Choose a bay and a start and finish time in Kenya time on the requested day for confirmed or in-progress appointments. Overlapping active appointments in one bay are blocked. Completing or cancelling releases the bay. When a booking is marked completed, an opted-in customer receives the configured WhatsApp template notification.
 
 Use the same panel to edit a service price in KES or a package discount in whole percent. Package totals round to the nearest KES 50 with a minimum of KES 50. Existing estimates stay unchanged. Customers should refresh for updated prices.
 
