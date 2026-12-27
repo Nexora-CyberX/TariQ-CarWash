@@ -81,7 +81,7 @@ test('prices packages and extras across vehicles', () => {
 test('applies the matching package rate to individually selected services', () => {
   const { catalog } = require('../src/booking');
   for (const pkg of catalog.packages) {
-    for (const vehicleId of ['saloon', 'suv', 'van']) {
+    for (const {id:vehicleId} of catalog.vehicles.filter(v=>pkg.includes.every(id=>catalog.services.find(s=>s.id===id).prices[v.id]>0))) {
       const request = { ...validRequest, vehicleId };
       const individualBooking = createBooking({
         ...request,
@@ -117,4 +117,16 @@ test('upgrades a package and extras to a matching larger package rate', () => {
   assert.equal(booking.total, 1700);
   assert.equal(booking.packageId, 'full');
   assert.deepEqual(booking.serviceIds, []);
+});
+
+test('motorcycle booking prices are authoritative and reject incompatible combinations',()=>{
+  const bike={...validRequest,vehicleId:'motorcycle',packageId:'bike_full',serviceIds:[]};
+  const b=createBooking(bike,'2027-01-01');
+  assert.equal(b.vehicleLabel,'Motorcycle / Sport Bike');
+  assert.equal(b.total,850);
+  assert.equal(createBooking({...bike,packageId:'bike_quick',serviceIds:[]},'2027-01-01').total,350);
+  assert.equal(createBooking({...bike,packageId:'bike_showroom'},'2027-01-01').total,1350);
+  assert.equal(createBooking({...bike,packageId:null,serviceIds:['bike_rims','bike_seat']},'2027-01-01').total,300);
+  for(const patch of [{packageId:'quick'},{serviceIds:['vacuum']},{serviceIds:['bike_chain']},{vehicleId:'saloon'}])assert.throws(()=>createBooking({...bike,...patch},'2027-01-01'),{status:400});
+  assert.throws(()=>createBooking({...validRequest,packageId:null,serviceIds:['bike_body']},'2027-01-01'),{status:400});
 });

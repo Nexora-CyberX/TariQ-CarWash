@@ -1,194 +1,129 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="TariQ CarWash services, prices and bookings.">
-    <title>TariQ CarWash</title>
-    <link rel="stylesheet" href="css/style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Vehicle washing and detailing from TariQ CarWash. Explore services, compare packages, calculate your price and request a booking.">
+    <meta name="theme-color" content="#191a1d">
+    <title>TariQ CarWash | Professional vehicle care</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="preload" as="image" href="/images/hero1.jpg">
+    <script defer src="/js/site-nav.js"></script>
+    <script defer src="/js/booking-calculator.js"></script>
+    <script defer src="/js/script.js"></script>
 </head>
-<body>
-    <header id="site-header">
-        <nav aria-label="Main navigation">
-            <a href="#home" class="brand">
-                <!-- Small water-drop icon drawn with SVG, so no image file is needed -->
-                <svg class="brand-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5C12 2.5 5 10.2 5 15a7 7 0 0 0 14 0c0-4.8-7-12.5-7-12.5z"/></svg>
-                <span>TariQ CarWash</span>
-            </a>
-
-            <!-- Menu button: only visible on phones. JavaScript (feature 7) opens and closes the menu -->
-            <button type="button" id="menu-toggle" class="menu-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Open menu">
-                <span></span><span></span><span></span>
-            </button>
-
-            <ul id="nav-menu" class="nav-menu">
-                <li><a href="#home">Home</a></li>
-                <li><a href="#services">Services</a></li>
-                <li><a href="#prices">Prices</a></li>
-                <li><a href="#contact">Contact</a></li>
-                <li><a href="#prices" class="nav-cta">Book Now</a></li>
-            </ul>
-        </nav>
+<body class="home-page">
+    <a class="skip-link" href="#home">Skip to content</a>
+    <header id="site-header" class="site-header">
+        <div class="header-inner">
+            <a href="/#home" class="brand"><span class="brand-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5C12 2.5 5 10.2 5 15a7 7 0 0 0 14 0c0-4.8-7-12.5-7-12.5z"/></svg></span><span>TariQ<span class="brand-accent"> CarWash</span></span></a>
+            <nav id="nav-menu" class="site-nav" aria-label="Main navigation">
+                <a href="#home" aria-current="page">Home</a>
+                <a href="#services">Services</a>
+                <a href="#why-tariq">Why Us</a>
+                <a href="#prices">Pricing &amp; booking</a>
+                <a href="#contact">Contact</a>
+            </nav>
+            <div class="header-actions"><a class="header-phone" href="tel:+254792750254" aria-label="Call TariQ CarWash at 0792 750 254" title="Call 0792 750 254"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.69 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.33 1.85.56 2.81.69A2 2 0 0 1 22 16.92z"/></svg></a><a href="#prices" class="btn btn-primary header-book">Book a wash <span aria-hidden="true">↗</span></a><button type="button" id="menu-toggle" class="menu-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Open menu"><span></span><span></span><span></span></button></div>
+        </div>
+        <button class="nav-backdrop" id="nav-backdrop" type="button" aria-label="Close navigation" hidden tabindex="-1"></button>
     </header>
-
     <main>
-        <section id="home">
-            <h1>Welcome to TariQ CarWash</h1>
-            <p>Professional vehicle cleaning and care.</p>
-            <!-- JavaScript (feature 2) writes "Open now" or "Closed now" in here -->
-            <p id="open-status" class="open-status"></p>
-            <div class="hero-actions">
-                <a href="#prices" class="hero-button hero-button-primary">View prices</a>
-                <a href="#contact" class="hero-button hero-button-outline">Contact us</a>
+        <section id="home" class="hero">
+            <div class="hero-media" aria-hidden="true"></div>
+            <div class="hero-inner">
+                <div class="hero-content">
+                    <p class="hero-kicker"><span></span> Professional vehicle care</p>
+                    <h1>A cleaner car.<br><span>A better drive.</span></h1>
+                    <p class="hero-description">From a thorough car wash to dedicated motorcycle and sport bike care, choose the service your vehicle deserves. Build your wash and request an appointment online.</p>
+                    <div class="hero-actions"><a href="#prices" class="btn btn-primary">Book a wash <span aria-hidden="true">↗</span></a><a href="#services" class="btn btn-on-dark">Explore services <span aria-hidden="true">↓</span></a></div>
+                    <p id="open-status" class="open-status" aria-live="polite"></p>
+                </div>
+            </div>
+            <div class="hero-bottom"><div><strong>Exterior &amp; interior</strong><span>Care for every detail</span></div><div><strong>Vehicle-based pricing</strong><span>See your estimate up front</span></div><div><strong>Mon–Sat · 7 AM–5 PM</strong><span>Kenya time</span></div></div>
+        </section>
+        <section id="services" class="section-wrap services-section" aria-labelledby="services-heading">
+            <div class="services-heading">
+                <p class="section-kicker">Our services</p>
+                <h2 id="services-heading">Expert care for every vehicle.</h2>
+                <p class="services-description">From everyday cars to high-performance motorcycles, find the perfect care for your vehicle.</p>
+                <div class="service-type-switch" role="group" aria-label="Vehicle service category">
+                    <button type="button" id="car-services-tab" aria-pressed="true" aria-controls="car-service-grid"><span class="service-type-icon" aria-hidden="true"><span class="vehicle-silhouette"><i></i><i></i></span></span><span>Cars &amp; vans</span></button>
+                    <button type="button" id="motorcycle-services-tab" aria-pressed="false" aria-controls="motorcycle-service-grid"><span class="service-type-icon" aria-hidden="true"><span class="vehicle-silhouette motorcycle"><i></i><i></i></span></span><span>Motorcycles</span></button>
+                </div>
+            </div>
+            <div id="car-service-grid" class="service-grid">
+                <article class="service-card"><a class="service-media" href="/gallery.html?service=body" aria-label="View Body Wash gallery"><img src="/images/bodywash.jpg" alt="Foam and water washing a vehicle exterior" loading="lazy" decoding="async"><span class="gallery-tag">Before &amp; after <span aria-hidden="true">↗</span></span></a><div class="service-copy"><h3>Body Wash</h3><p>Professional exterior vehicle cleaning.</p><div class="service-footer"><span class="service-start" data-price-for="body">View prices below</span><button class="select-service" type="button" data-pick-service="body" disabled>Select <span aria-hidden="true">+</span></button></div></div></article>
+                <article class="service-card"><a class="service-media" href="/gallery.html?service=engine" aria-label="View Engine Wash gallery"><img src="/images/Engine%20wash.jpg" alt="Vehicle engine bay cleaning" loading="lazy" decoding="async"><span class="gallery-tag">Before &amp; after <span aria-hidden="true">↗</span></span></a><div class="service-copy"><h3>Engine Wash</h3><p>Careful, detailed engine bay cleaning.</p><div class="service-footer"><span class="service-start" data-price-for="engine">View prices below</span><button class="select-service" type="button" data-pick-service="engine" disabled>Select <span aria-hidden="true">+</span></button></div></div></article>
+                <article class="service-card"><a class="service-media" href="/gallery.html?service=vacuum" aria-label="View Vacuum Cleaning gallery"><img src="/images/vac.jpg" alt="Vehicle interior being vacuumed" loading="lazy" decoding="async"><span class="gallery-tag">Before &amp; after <span aria-hidden="true">↗</span></span></a><div class="service-copy"><h3>Vacuum Cleaning</h3><p>Remove loose dust, crumbs and debris from the interior.</p><div class="service-footer"><span class="service-start" data-price-for="vacuum">View prices below</span><button class="select-service" type="button" data-pick-service="vacuum" disabled>Select <span aria-hidden="true">+</span></button></div></div></article>
+                <article class="service-card"><a class="service-media" href="/gallery.html?service=polish" aria-label="View Polishing and Buffing gallery"><img src="/images/polishing%20and%20buffing.jpg" alt="Polishing a vehicle exterior" loading="lazy" decoding="async"><span class="gallery-tag">Before &amp; after <span aria-hidden="true">↗</span></span></a><div class="service-copy"><h3>Polishing &amp; Buffing</h3><p>Improve gloss and the appearance of light surface haze.</p><div class="service-footer"><span class="service-start" data-price-for="polish">View prices below</span><button class="select-service" type="button" data-pick-service="polish" disabled>Select <span aria-hidden="true">+</span></button></div></div></article>
+                <article class="service-card"><a class="service-media" href="/gallery.html?service=carpet" aria-label="View Carpet Cleaning gallery"><img src="/images/carp.jpg" alt="Cleaning vehicle carpets and floor mats" loading="lazy" decoding="async"><span class="gallery-tag">Before &amp; after <span aria-hidden="true">↗</span></span></a><div class="service-copy"><h3>Carpet Cleaning</h3><p>Deep cleaning for vehicle carpets and floor mats.</p><div class="service-footer"><span class="service-start" data-price-for="carpet">View prices below</span><button class="select-service" type="button" data-pick-service="carpet" disabled>Select <span aria-hidden="true">+</span></button></div></div></article>
+                <article class="service-card"><a class="service-media" href="/gallery.html?service=leather" aria-label="View Leather Cleaning gallery"><img src="/images/leather%20cleaning.jpg" alt="Leather vehicle seat being cleaned" loading="lazy" decoding="async"><span class="gallery-tag">Before &amp; after <span aria-hidden="true">↗</span></span></a><div class="service-copy"><h3>Leather Cleaning</h3><p>Gentle cleaning for suitable leather seats and trim.</p><div class="service-footer"><span class="service-start" data-price-for="leather">View prices below</span><button class="select-service" type="button" data-pick-service="leather" disabled>Select <span aria-hidden="true">+</span></button></div></div></article>
+            </div>
+            <div id="motorcycle-service-grid" class="motorcycle-services" hidden>
+                <div class="bike-intro"><div class="bike-intro-copy"><p class="section-kicker">Motorcycle &amp; sport bike care</p><h3>Made for two wheels.</h3><p>Choose an exterior wash, focused detail or complete motorcycle package.</p><a class="btn btn-primary" href="/?vehicle=motorcycle#prices">Build your bike wash <span aria-hidden="true">↗</span></a></div><div class="bike-intro-art" aria-hidden="true"><span class="vehicle-silhouette motorcycle"><i></i><i></i></span></div></div>
+                <div class="service-grid bike-service-grid">
+                    <article class="service-card bike-service-card"><a class="service-media" href="/gallery.html?service=bike_body" aria-label="View Motorcycle Body Wash gallery"><img src="/images/Motocycle%20Body%20Wash.jpg" alt="Motorcycle bodywork and rear wheel being washed" loading="lazy" decoding="async"><span class="gallery-tag">Before &amp; after <span aria-hidden="true">↗</span></span></a><div class="service-copy"><h3>Motorcycle Body Wash</h3><p>Exterior cleaning for your motorcycle and sport bike.</p><div class="service-footer"><span class="service-start" data-price-for="bike_body">View prices below</span><button class="select-service" type="button" data-pick-service="bike_body" disabled>Select +</button></div></div></article>
+                    <article class="service-card bike-service-card"><a class="service-media" href="/gallery.html?service=bike_engine" aria-label="View Engine Exterior Cleaning gallery"><img src="/images/Motocycle%20Engine%20exterior%20cleaning.jpg" alt="Motorcycle engine exterior being cleaned" loading="lazy" decoding="async"><span class="gallery-tag">Before &amp; after <span aria-hidden="true">↗</span></span></a><div class="service-copy"><h3>Engine Exterior Cleaning</h3><p>Clean accessible exterior engine surfaces.</p><div class="service-footer"><span class="service-start" data-price-for="bike_engine">View prices below</span><button class="select-service" type="button" data-pick-service="bike_engine" disabled>Select +</button></div></div></article>
+                    <article class="service-card bike-service-card"><a class="service-media" href="/gallery.html?service=bike_rims" aria-label="View Rim and Wheel Detailing gallery"><img src="/images/motocycle%20Rim%20and%20wheel%20detailing.jpg" alt="Front motorcycle wheel and rim being detailed" loading="lazy" decoding="async"><span class="gallery-tag">Before &amp; after <span aria-hidden="true">↗</span></span></a><div class="service-copy"><h3>Rim &amp; Wheel Detailing</h3><p>Remove dirt and road grime from motorcycle wheels and rims.</p><div class="service-footer"><span class="service-start" data-price-for="bike_rims">View prices below</span><button class="select-service" type="button" data-pick-service="bike_rims" disabled>Select +</button></div></div></article>
+                    <article class="service-card bike-service-card"><a class="service-media" href="/gallery.html?service=bike_chain" aria-label="View Chain Cleaning and Lubrication gallery"><img src="/images/Motocycle%20chain%20cleaning%20and%20lubrication.jpg" alt="Motorcycle chain and rear sprocket being serviced" loading="lazy" decoding="async"><span class="gallery-tag">Before &amp; after <span aria-hidden="true">↗</span></span></a><div class="service-copy"><h3>Chain Cleaning &amp; Lubrication</h3><p>Care for the drive chain on chain-driven motorcycles.</p><div class="service-footer"><span class="service-start" data-price-for="bike_chain">View prices below</span><button class="select-service" type="button" data-pick-service="bike_chain" disabled>Select +</button></div></div></article>
+                    <article class="service-card bike-service-card"><a class="service-media" href="/gallery.html?service=bike_polish" aria-label="View Motorcycle Polishing and Buffing gallery"><img src="/images/Motocycle%20polishing%20and%20buffing.jpg" alt="Motorcycle fuel tank being polished" loading="lazy" decoding="async"><span class="gallery-tag">Before &amp; after <span aria-hidden="true">↗</span></span></a><div class="service-copy"><h3>Motorcycle Polishing &amp; Buffing</h3><p>Refresh the gloss of suitable motorcycle painted surfaces.</p><div class="service-footer"><span class="service-start" data-price-for="bike_polish">View prices below</span><button class="select-service" type="button" data-pick-service="bike_polish" disabled>Select +</button></div></div></article>
+                    <article class="service-card bike-service-card"><a class="service-media" href="/gallery.html?service=bike_seat" aria-label="View Motorcycle Seat Cleaning gallery"><img src="/images/Motocycle%20seat%20cleaning.jpg" alt="Motorcycle seat being wiped clean" loading="lazy" decoding="async"><span class="gallery-tag">Before &amp; after <span aria-hidden="true">↗</span></span></a><div class="service-copy"><h3>Motorcycle Seat Cleaning</h3><p>Clean suitable motorcycle seat surfaces.</p><div class="service-footer"><span class="service-start" data-price-for="bike_seat">View prices below</span><button class="select-service" type="button" data-pick-service="bike_seat" disabled>Select +</button></div></div></article>
+                </div>
             </div>
         </section>
-
-        <section id="services">
-            <h2>Our Services</h2>
-
-            <a class="service-card body-wash" href="/gallery.html?service=body" aria-label="View Body Wash gallery">
-                <h3>Body Wash</h3>
-                <p>Professional exterior vehicle cleaning.</p>
-                <span class="service-action">View service gallery</span>
-            </a>
-
-            <a class="service-card engine-wash" href="/gallery.html?service=engine" aria-label="View Engine Wash gallery">
-                <h3>Engine Wash</h3>
-                <p>Careful and detailed engine bay cleaning.</p>
-                <span class="service-action">View service gallery</span>
-            </a>
-
-            <a class="service-card vacuum-cleaning" href="/gallery.html?service=vacuum" aria-label="View Vacuum Cleaning gallery">
-                <h3>Vacuum Cleaning</h3>
-                <p>Interior dust and dirt removal.</p>
-                <span class="service-action">View service gallery</span>
-            </a>
-
-            <a class="service-card polishing-buffing" href="/gallery.html?service=polish" aria-label="View Polishing and Buffing gallery">
-                <h3>Polishing &amp; Buffing</h3>
-                <p>Restore your vehicle's exterior shine.</p>
-                <span class="service-action">View service gallery</span>
-            </a>
-
-            <a class="service-card carpet-cleaning" href="/gallery.html?service=carpet" aria-label="View Carpet Cleaning gallery">
-                <h3>Carpet Cleaning</h3>
-                <p>Deep cleaning of your vehicle's carpets and upholstery.</p>
-                <span class="service-action">View service gallery</span>
-            </a>
-            
-            <a class="service-card leather-cleaning" href="/gallery.html?service=leather" aria-label="View Leather Cleaning gallery">
-                <h3>Leather Cleaning</h3>
-                <p>Cleaning and care for leather seats and interiors.</p>
-                <span class="service-action">View service gallery</span>
-            </a>
-
-        </section>
-
-        <!-- NEW: prices and total calculator.
-             The empty <div>s below are filled in by JavaScript (feature 6)
-             using prices from the booking API. -->
-        <section id="prices">
-            <h2>Prices</h2>
-            <p class="section-intro">Choose your vehicle type, then pick a package or individual services to see your total.</p>
-            <fieldset class="vehicle-picker">
-                <legend>Your vehicle</legend>
-                <div id="vehicle-options" class="vehicle-options"></div>
-            </fieldset>
-
-            <h3 class="price-heading">Packages</h3>
-            <div id="package-list" class="package-list"></div>
-
-            <h3 class="price-heading">Individual services</h3>
-            <div id="service-list" class="service-list"></div>
-
-            <div class="total-bar">
-                <div class="total-text">
-                    <span class="total-label">Your total</span>
-                    <strong id="total" class="total-amount">KES 0</strong>
-                    <span id="selection-summary" class="selection-summary">Nothing selected yet</span>
+        <section id="why-tariq" class="why-section">
+            <div class="section-wrap why-layout">
+                <div class="why-image"><img src="/images/clean.jpg" alt="Close-up of a vehicle seat being carefully cleaned" loading="lazy" decoding="async"></div>
+                <div class="why-copy"><p class="section-kicker">Why TariQ CarWash</p><h2>Every detail matters.</h2><p>Choose the care that suits your vehicle, from a regular wash to complete car or motorcycle detailing.</p>
+                    <div class="benefit-list"><div><span class="benefit-icon" aria-hidden="true">✓</span><div><h3>Care tailored to your vehicle</h3><p>Saloon, SUV, pickup, van, matatu and motorcycle service options.</p></div></div><div><span class="benefit-icon" aria-hidden="true">✓</span><div><h3>Transparent pricing</h3><p>See vehicle-specific rates, package savings and your estimated total before booking.</p></div></div><div><span class="benefit-icon" aria-hidden="true">✓</span><div><h3>Convenient online requests</h3><p>Choose your preferred date and time. Our team will contact you to confirm availability.</p></div></div></div>
+                    <a href="#prices" class="btn btn-primary">Build your wash <span aria-hidden="true">↗</span></a>
                 </div>
-                <a href="#contact" class="total-button">Book these services</a>
             </div>
         </section>
-
-        <section id="contact">
-            <h2>Contact</h2>
-            <p>Send a booking request and we will contact you to confirm availability.</p>
-            <p class="booking-note">Submitting saves a request for us to review; it does not reserve or confirm a time. After saving, WhatsApp opens with the details ready to send. Tap Send in WhatsApp to submit them.</p>
-
-            <!-- JavaScript validates the form and sends it to the booking API. -->
-            <form id="booking-form" novalidate>
-                <div class="form-row">
-                    <span class="form-label">Your selection</span>
-                    <!-- JavaScript copies the choices from the Prices section into here -->
-                    <div id="booking-summary" class="booking-summary" tabindex="-1"></div>
+        <section id="prices" class="booking-section" aria-labelledby="booking-heading">
+            <div class="section-wrap">
+                <div class="booking-heading">
+                    <p class="section-kicker">Pricing &amp; booking</p>
+                    <h2 id="booking-heading">Build your wash.</h2>
+                    <p class="booking-description">Choose your vehicle, customize your services and request a booking. All estimates are in Kenyan shillings.</p>
                 </div>
-
-                <div class="form-row">
-                    <label for="name">Your name</label>
-                    <input type="text" id="name" name="name" autocomplete="name" minlength="2" maxlength="100" required>
+                <div id="catalog-error" class="catalog-error" role="status" hidden><p>We couldn't load current prices. Please try again.</p><button id="catalog-retry" class="btn btn-outline" type="button">Retry prices</button></div>
+                <div id="booking-workspace" class="booking-workspace" aria-busy="true">
+                    <ol class="booking-steps" aria-label="Booking progress">
+                        <li><button type="button" data-step-link="1" aria-current="step" disabled><span class="step-number">1</span><span>Vehicle</span></button></li>
+                        <li><button type="button" data-step-link="2" disabled><span class="step-number">2</span><span>Services</span></button></li>
+                        <li><button type="button" data-step-link="3" disabled><span class="step-number">3</span><span>Your details</span></button></li>
+                        <li><button type="button" data-step-link="4" disabled><span class="step-number">4</span><span>Review</span></button></li>
+                    </ol>
+                    <form id="booking-form" novalidate>
+                        <div class="configurator-layout">
+                            <div class="configurator-main">
+                                <div class="step-panel" data-step-panel="1"><h3 class="step-title" tabindex="-1">What do you drive or ride?</h3><p class="step-description">Select your vehicle to see the correct prices.</p><fieldset class="vehicle-picker"><legend class="sr-only">Your vehicle</legend><div id="vehicle-options" class="vehicle-options"><p class="muted" role="status">Loading current rates…</p></div></fieldset><p id="vehicle-change-note" class="match-note" role="status" hidden>Services that do not apply to your new vehicle have been removed. Choose the services you need next.</p><div id="vehicle-preview" class="vehicle-preview" hidden></div></div>
+                                <div class="step-panel" data-step-panel="2" hidden><div class="panel-heading"><div><h3 class="step-title" tabindex="-1">Choose your services</h3><p class="step-description" id="selected-vehicle-text"></p></div><button type="button" class="text-button" id="change-vehicle">Change vehicle</button></div><h4 class="price-heading">Wash packages</h4><div id="package-list" class="package-list"></div><div class="panel-heading individual-heading"><div><h4 class="price-heading">Individual services</h4><p class="step-description">Build your own wash or add extras to a package.</p></div><button type="button" class="text-button" id="clear-selection">Clear selection</button></div><div id="service-list" class="service-list"></div><p id="package-match" class="match-note" hidden></p></div>
+                                <div class="step-panel" data-step-panel="3" hidden><h3 class="step-title" tabindex="-1">Your appointment details</h3><p class="step-description">Tell us when you would like to visit and how we can contact you.</p><div class="form-row-split"><div class="form-row"><label for="name">Your name</label><input type="text" id="name" name="name" autocomplete="name" minlength="2" maxlength="100" required placeholder="Full name"></div><div class="form-row"><label for="phone">Mobile number</label><input type="tel" id="phone" name="phone" placeholder="0712 345 678" autocomplete="tel" inputmode="tel" maxlength="20" required></div></div><div class="form-row-split"><div class="form-row"><label for="date">Requested date</label><input type="date" id="date" name="date" aria-describedby="date-help" required><small id="date-help" class="form-hint">Monday to Saturday; closed Sundays.</small></div><div class="form-row"><label for="time">Preferred time <span class="optional">(optional)</span></label><input type="time" id="time" name="time" min="07:00" max="17:00" aria-describedby="time-help"><small id="time-help" class="form-hint">7:00 AM–5:00 PM, Kenya time.</small></div></div><div class="form-row"><label for="notes">Notes <span class="optional">(optional)</span></label><textarea id="notes" name="notes" rows="3" maxlength="500" placeholder="Vehicle model, number plate or special requests"></textarea></div><label class="whatsapp-opt-in" for="whatsapp-updates"><input type="checkbox" id="whatsapp-updates" name="whatsappUpdatesOptIn"><span>I agree to receive booking status updates from TariQ CarWash via WhatsApp.</span></label></div>
+                                <div class="step-panel" data-step-panel="4" hidden><h3 class="step-title" tabindex="-1">Review your request</h3><p class="step-description">Check the details before we save your booking request.</p><div id="review-details" class="review-details"></div><div class="notice"><strong>Request, not a confirmed appointment</strong><p>Submitting saves your request for our team to review. Your time is not reserved until we confirm availability. You can send the saved details to us on WhatsApp afterwards.</p></div></div>
+                                <p id="form-message" class="form-message" role="status" aria-live="polite" tabindex="-1"></p>
+                                <button id="previous-step" type="button" class="btn btn-outline previous-step" hidden><span aria-hidden="true">←</span> Back</button>
+                            </div>
+                            <aside class="order-summary" aria-labelledby="order-title"><div class="order-header"><h3 id="order-title">Your wash</h3><button id="edit-selection" class="text-button" type="button" hidden>Edit</button></div><p id="selection-summary" class="summary-vehicle">Choose a vehicle and services</p><div id="booking-summary" class="summary-items" tabindex="-1"><p class="muted">Your selected services will appear here.</p></div><div id="summary-savings" class="summary-savings" hidden></div><div class="total-row"><span>Estimated total</span><strong id="total" aria-live="polite">KES 0</strong></div><p class="summary-note">Final availability is confirmed by our team.</p><button id="continue-booking" class="btn btn-primary full-width" type="button" disabled>Continue to services <span aria-hidden="true">→</span></button><button id="request-booking" class="btn btn-primary full-width" type="submit" hidden disabled>Request booking <span aria-hidden="true">→</span></button><p id="step-hint" class="summary-hint">Choose a vehicle to get started.</p></aside>
+                        </div>
+                    </form>
                 </div>
-
-                <div class="form-row">
-                    <label for="phone">Phone number</label>
-                    <input type="tel" id="phone" name="phone" placeholder="Your Phone Number" autocomplete="tel" inputmode="tel" maxlength="20" required>
+                <div id="booking-receipt" class="booking-receipt" hidden aria-labelledby="receipt-title">
+                    <div class="receipt-icon" aria-hidden="true">✓</div><h3 id="receipt-title" tabindex="-1">Booking request saved.</h3><p id="receipt-message"></p><div id="receipt-details" class="review-details"></div><div class="receipt-actions"><a id="receipt-whatsapp" class="btn btn-whatsapp" target="_blank" rel="noopener noreferrer">Send details via WhatsApp <span aria-hidden="true">↗</span></a><button id="new-booking" class="btn btn-outline" type="button">Make another request</button></div><p class="summary-note">Your booking is pending confirmation. Sending the details on WhatsApp is optional.</p>
                 </div>
-
-                <div class="form-row-split">
-                    <div class="form-row">
-                        <label for="date">Requested date</label>
-                        <input type="date" id="date" name="date" required>
-                    </div>
-                    <div class="form-row">
-                        <label for="time">Preferred time (optional)</label>
-                        <input type="time" id="time" name="time" min="07:00" max="17:00" aria-describedby="time-help">
-                        <small id="time-help" class="form-hint">Business hours are Monday to Saturday, 7:00 AM–5:00 PM Kenya time.</small>
-                    </div>
-                </div>
-
-                <div class="form-row">
-                    <label for="notes">Notes (optional)</label>
-                    <textarea id="notes" name="notes" rows="3" maxlength="500" placeholder="Car model, number plate, anything we should know"></textarea>
-                </div>
-
-                <div class="form-row">
-                    <label class="whatsapp-opt-in" for="whatsapp-updates">
-                        <input type="checkbox" id="whatsapp-updates" name="whatsappUpdatesOptIn">
-                        <span>I agree to receive booking status updates from TariQ CarWash via WhatsApp.</span>
-                    </label>
-                </div>
-
-                <p id="form-message" class="form-message" role="status"></p>
-
-                <button type="submit">Request Booking</button>
-            </form>
-
-            <ul class="contact-options" aria-label="Direct contact options">
-                <li>
-                    <a class="contact-link" href="tel:+254792750254">
-                        <span class="contact-link-label">Call us</span>
-                        <span>0792 750 254</span>
-                    </a>
-                </li>
-                <li>
-                    <a class="contact-link" href="https://wa.me/254792750254">
-                        <span class="contact-link-label">Chat on WhatsApp</span>
-                        <span>0792 750 254</span>
-                    </a>
-                </li>
-            </ul>
+                <noscript><p class="notice">Enable JavaScript to calculate prices and request a booking, or contact us directly below.</p></noscript>
+            </div>
+        </section>
+        <section id="contact" class="contact-section section-wrap">
+            <div class="section-heading"><div><p class="section-kicker">Get in touch</p><h2>We're here to help.</h2></div><p>Have a question about a service or your booking request? Reach our team directly.</p></div>
+            <div class="contact-grid"><a class="contact-card" href="tel:+254792750254"><span class="contact-symbol" aria-hidden="true">☎</span><span class="contact-label">Call us</span><strong>0792 750 254</strong><span class="contact-action">Call TariQ <span aria-hidden="true">↗</span></span></a><a class="contact-card whatsapp-card" href="https://wa.me/254792750254" target="_blank" rel="noopener noreferrer"><span class="contact-symbol" aria-hidden="true">◉</span><span class="contact-label">WhatsApp</span><strong>0792 750 254</strong><span class="contact-action">Start a chat <span aria-hidden="true">↗</span></span></a><div class="contact-card hours-card"><span class="contact-symbol" aria-hidden="true">◷</span><span class="contact-label">Opening hours</span><strong>Mon–Sat, 7 AM–5 PM</strong><p>Closed Sundays · East Africa Time</p></div></div>
+            <div class="faq-layout"><div><h3>Common questions</h3><p class="muted">Everything you need to know before your visit.</p></div><div class="faq-list"><details><summary>Is my appointment confirmed when I submit?</summary><p>No. Your request is saved, but a bay is only reserved after our staff confirms the date and time.</p></details><details><summary>Can I choose individual services instead of a package?</summary><p>Yes. Choose the services you need, or a package with extras. Eligible matching services automatically receive the package price.</p></details><details><summary>Can I book on a Sunday?</summary><p>We are closed on Sundays. Requests can be made for Monday through Saturday between 7 AM and 5 PM, Kenya time.</p></details><details><summary>How much will my wash cost?</summary><p>Select your vehicle and services in the calculator above to see the current estimated price. Prices depend on your choices.</p></details></div></div>
         </section>
     </main>
-
-    <!-- Back-to-top button. JavaScript (feature 4) shows it after you scroll down -->
-    <button id="back-to-top" class="back-to-top" type="button" aria-label="Back to top">&uarr;</button>
-
-    <footer>
-        <!-- JavaScript (feature 1) puts the current year inside this span -->
-        <p>&copy; <span id="year">2026</span> TariQ CarWash. All rights reserved.</p>
-    </footer>
-
-    <!-- JavaScript goes last. "defer" means: wait until all the HTML above is loaded, then run. -->
-    <script src="js/script.js" defer></script>
+    <footer class="site-footer"><div class="section-wrap footer-grid"><div class="footer-brand"><a href="/#home" class="brand"><span class="brand-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5C12 2.5 5 10.2 5 15a7 7 0 0 0 14 0c0-4.8-7-12.5-7-12.5z"/></svg></span><span>TariQ<span class="brand-accent"> CarWash</span></span></a><p>Professional vehicle washing and care, with service options for every type of vehicle.</p></div><div><h2>Explore</h2><a href="#services">Our services</a><a href="#why-tariq">Why TariQ</a><a href="#prices">Pricing &amp; booking</a></div><div><h2>Contact</h2><a href="tel:+254792750254">0792 750 254</a><a href="https://wa.me/254792750254" target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a><span>Mon–Sat · 7 AM–5 PM EAT</span><span>Closed Sundays</span></div></div><div class="section-wrap footer-bottom"><p>&copy; <span id="year">2026</span> TariQ CarWash. All rights reserved.</p><a href="#home">Back to top ↑</a></div></footer>
+    <div class="mobile-action-bar" id="mobile-action-bar"><a href="tel:+254792750254" class="mobile-contact" aria-label="Call TariQ CarWash">☎ <span>Call</span></a><a href="https://wa.me/254792750254" target="_blank" rel="noopener noreferrer" class="mobile-contact chat-action">Chat</a><button type="button" id="mobile-book" class="btn btn-primary">Book a wash <span aria-hidden="true">↗</span></button></div>
+    <button id="back-to-top" class="back-to-top" type="button" aria-label="Back to top">↑</button>
 </body>
 </html>

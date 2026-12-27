@@ -2,6 +2,7 @@ const VEHICLES = {
   saloon: 'Saloon / hatchback',
   suv: 'SUV / pickup',
   van: 'Van / matatu',
+  motorcycle: 'Motorcycle / Sport Bike',
 };
 
 const SERVICES = {
@@ -11,6 +12,12 @@ const SERVICES = {
   polish: { name: 'Polishing & Buffing', prices: { saloon: 1500, suv: 2000, van: 2500 } },
   carpet: { name: 'Carpet Cleaning', prices: { saloon: 1000, suv: 1500, van: 2000 } },
   leather: { name: 'Leather Cleaning', prices: { saloon: 1500, suv: 2000, van: 2500 } },
+  bike_body: { name: 'Motorcycle Body Wash', prices: { motorcycle: 250 } },
+  bike_engine: { name: 'Engine Exterior Cleaning', prices: { motorcycle: 300 } },
+  bike_rims: { name: 'Rim & Wheel Detailing', prices: { motorcycle: 150 } },
+  bike_chain: { name: 'Chain Cleaning & Lubrication', prices: { motorcycle: 300 } },
+  bike_polish: { name: 'Motorcycle Polishing & Buffing', prices: { motorcycle: 500 } },
+  bike_seat: { name: 'Motorcycle Seat Cleaning', prices: { motorcycle: 150 } },
 };
 
 const PACKAGES = {
@@ -21,6 +28,10 @@ const PACKAGES = {
     includes: ['body', 'vacuum', 'engine', 'carpet', 'polish', 'leather'],
     discount: 0.2,
   },
+  // Whole-percent discounts and existing KES 50 rounding yield 350, 850 and 1350.
+  bike_quick: { name: 'Quick Bike Wash', includes: ['bike_body', 'bike_rims'], discount: 0.12 },
+  bike_full: { name: 'Full Bike Clean', includes: ['bike_body', 'bike_rims', 'bike_engine', 'bike_chain'], discount: 0.15 },
+  bike_showroom: { name: 'Showroom Bike Finish', includes: ['bike_body', 'bike_rims', 'bike_engine', 'bike_chain', 'bike_polish', 'bike_seat'], discount: 0.18 },
 };
 
 function getBusinessDate(now) {
@@ -65,7 +76,6 @@ function findMatchingPackage(serviceIds, PACKAGES) {
 
 function createBooking(body, now = new Date(), pricing = catalog) {
   const SERVICES = Object.fromEntries(pricing.services.map(x=>[x.id,x]));
-  const PACKAGES = Object.fromEntries(pricing.packages.map(x=>[x.id,x]));
   now = new Date(now);
   const today = getBusinessDate(now);
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
@@ -81,9 +91,12 @@ function createBooking(body, now = new Date(), pricing = catalog) {
   if (!phone) throw invalid('Enter a valid Kenyan mobile phone number.');
 
   const vehicleId = body.vehicleId;
-  if (typeof vehicleId !== 'string' || !Object.prototype.hasOwnProperty.call(VEHICLES, vehicleId)) {
+  if (typeof vehicleId !== 'string' || !Object.prototype.hasOwnProperty.call(VEHICLES, vehicleId) || !pricing.vehicles.some(v=>v.id===vehicleId)) {
     throw invalid('Choose a valid vehicle type.');
   }
+  // Only positive, explicitly configured rates can be booked for this vehicle.
+  const available = id => Object.hasOwn(SERVICES,id) && Number.isSafeInteger(SERVICES[id].prices[vehicleId]) && SERVICES[id].prices[vehicleId] > 0;
+  const PACKAGES = Object.fromEntries(pricing.packages.filter(p=>p.includes.every(available)).map(x=>[x.id,x]));
 
   let packageId = body.packageId === undefined || body.packageId === null
     ? null
@@ -91,14 +104,14 @@ function createBooking(body, now = new Date(), pricing = catalog) {
   if (packageId !== null && (
     typeof packageId !== 'string' || !Object.prototype.hasOwnProperty.call(PACKAGES, packageId)
   )) {
-    throw invalid('Choose a valid package.');
+    throw invalid('Choose a valid package for your vehicle.');
   }
 
   let serviceIds = body.serviceIds === undefined ? [] : body.serviceIds;
   if (!Array.isArray(serviceIds) || serviceIds.some((id) =>
-    typeof id !== 'string' || !Object.prototype.hasOwnProperty.call(SERVICES, id)
+    typeof id !== 'string' || !available(id)
   )) {
-    throw invalid('Choose valid services.');
+    throw invalid('Choose valid services for your vehicle.');
   }
   if (new Set(serviceIds).size !== serviceIds.length) {
     throw invalid('A service cannot be selected more than once.');

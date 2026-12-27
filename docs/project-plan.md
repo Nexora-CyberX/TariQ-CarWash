@@ -2,19 +2,19 @@
 
 ## Purpose
 
-Build a professional, responsive website for TariQ CarWash and later extend it into a full-stack booking application.
+Build a professional, full-stack booking application and a responsive website for TariQ CarWash.
 
-## Planned customer-facing sections
+## Customer-facing scope
 
-1. Home
-2. About
-3. Services
-4. Pricing
-5. Gallery
-6. Booking
-7. Contact
+The current site includes:
 
-A protected Admin area is a later milestone.
+- Home
+- Services, with dedicated before-and-after galleries for all six services
+- Vehicle-based pricing, packages and individual services
+- Booking requests
+- Contact details and direct phone/WhatsApp links
+
+There is no separate About section or published business location. Payment collection is not part of the current booking flow; requests require staff confirmation.
 
 ## Confirmed services
 
@@ -28,41 +28,28 @@ A protected Admin area is a later milestone.
 ## Development phases
 
 ### Phase 1 — Project foundation
-- Create the GitHub repository.
-- Establish the initial frontend folder structure.
-- Preserve and review the existing HTML work.
-- Configure local development and Git checkpoints.
+- **Complete.** GitHub repository, application structure and local development setup are in place.
 
 ### Phase 2 — Semantic HTML
-- Complete the page structure.
-- Use semantic elements and accessible form labels.
-- Check heading order and navigation links.
+- **Complete for the current pages.** Customer and staff pages use semantic structure, labeled controls and accessible navigation.
 
 ### Phase 3 — CSS and responsive design
-- Establish the visual system.
-- Style all page sections.
-- Test mobile, tablet and desktop layouts.
+- **Implemented.** Customer pages, galleries and the staff dashboard have responsive styling. Recheck at target devices as part of pre-deployment acceptance testing.
 
 ### Phase 4 — Browser JavaScript
-- Add navigation and interactive behaviour.
-- Validate the booking form in the browser.
-- Provide clear success and error feedback.
+- **Complete for current workflows.** Includes navigation, pricing and package matching, booking validation, status feedback and staff interactions.
 
 ### Phase 5 — Backend
-- Introduce Node.js and Express.js.
-- Design and validate booking API endpoints.
-- Keep secrets outside public files.
+- **Implemented.** Express APIs validate booking requests, calculate estimates from server-side rates, prevent duplicate submissions, and support staff authentication and booking operations. Secrets are configured outside public files.
 
 ### Phase 6 — Database
-- Introduce PostgreSQL.
-- Design booking and service data.
-- Use safe database access and appropriate constraints.
+- **Implemented.** PostgreSQL stores booking requests, rates, bays, staff accounts and sessions. Database migrations and an isolated HTTP booking integration test are provided.
 
 ### Phase 7 — Administration, testing and deployment
-- Add secure administrator authentication and authorization.
-- Test normal, invalid and edge-case inputs.
-- Review accessibility, privacy and security.
-- Choose hosting and deploy when the application is ready.
+- **Implemented:** authenticated staff access, booking management and search, status updates, bay scheduling, customer history, revenue analytics, rate settings and WhatsApp completion-notification handling.
+- **Verified locally:** unit tests cover booking validation, pricing, package matching, phone search and WhatsApp integration behavior. Browser checks cover responsive customer and staff workflows; API-dependent browser checks used mocked APIs.
+- **Still to verify:** run `npm run test:db` and repeat the booking and staff workflows against a configured PostgreSQL database. Confirm live WhatsApp configuration and message delivery behavior before relying on notifications.
+- **Deployment is deferred.** Hosting, production configuration and production acceptance testing have not been completed.
 
 ## Project rules
 
@@ -75,6 +62,10 @@ A protected Admin area is a later milestone.
 - Validate all incoming booking data on the server.
 - Collect only the customer information needed for booking.
 
-## Current milestone
+## Current application state
 
-The customer-facing sections, including service-specific galleries with before-and-after photos and direct phone/WhatsApp contact links, are implemented. Service cards open the matching gallery page with its service description and photo pair. Exact matches between selected individual services and a package automatically receive that package's price. The booking form submits to the Express API, which validates the request, calculates the estimate from server-side prices and stores it in PostgreSQL as pending. The database schema is in `src/db/schema.sql`; local setup and test instructions are in the README. Staff can search and update requests at /admin.html. Next, verify customer and staff browser workflows, accessibility, and responsive layouts. Deployment is intentionally deferred.
+The customer can view service galleries, compare vehicle-based prices, and submit a booking request. An exact match to a defined package receives that package's discounted rate whether chosen through the package card or by selecting its services individually; unmatched extra services keep their regular prices. The API validates and prices requests using server-side rates, then stores them as pending. A pending request is not a confirmed appointment.
+
+Staff can sign in at `/admin.html` to review requests, search bookings and customers, manage booking statuses, assign bays and time slots, view schedules and revenue analytics, edit prices, and review or retry eligible WhatsApp completion notifications. Cancelling a booking retains its record and releases its bay/time assignment. Cancellation does not automatically notify the customer, and the current status endpoint permits later status changes; confirm the desired cancellation policy before deployment.
+
+The database schema is in `src/db/schema.sql`; setup and test instructions are in the README. The next milestone is database-backed acceptance testing and any resulting workflow fixes. Production deployment remains intentionally deferred.

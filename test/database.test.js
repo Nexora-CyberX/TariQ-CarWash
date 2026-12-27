@@ -59,7 +59,7 @@ test('HTTP booking workflow in an isolated PostgreSQL session', {
   await require('../src/accounts').add('tester',process.env.ADMIN_PASSWORD);
   const url = 'http://127.0.0.1:' + server.address().port + '/api';
   const catalog = await (await fetch(url+'/catalog')).json();
-  assert.deepEqual([catalog.vehicles.length,catalog.services.length,catalog.packages.length],[3,6,3]);
+  assert.deepEqual([catalog.vehicles.length,catalog.services.length,catalog.packages.length],[4,12,6]);
   const key = randomUUID();
   const data = {name:'Test Customer',phone:'0712345678',vehicleId:'saloon',
     packageId:'quick',serviceIds:['engine'],date:'2099-01-05',total:1,
@@ -80,10 +80,19 @@ test('HTTP booking workflow in an isolated PostgreSQL session', {
   const login = password => fetch(admin+'/login',{headers,method:'POST',body:JSON.stringify({username:'tester',password})});
   assert.equal((await fetch(admin+'/bookings')).status,401);
   assert.equal((await fetch(admin+'/statistics')).status,401);
+  for (const route of ['/schedule?date=2099-01-05','/analytics','/customers','/notifications','/navigation-counts','/overview']) {
+    assert.equal((await fetch(admin+route)).status,401);
+  }
   assert.equal((await login('wrong')).status,401);
   const auth = await login(process.env.ADMIN_PASSWORD);
   assert.equal(auth.status,204);
   headers.Cookie = auth.headers.get('set-cookie').split(';')[0];
+  const navCounts = async()=>{
+    const response=await fetch(admin+'/navigation-counts',{headers});
+    assert.equal(response.status,200);
+    return response.json();
+  };
+  assert.deepEqual(await navCounts(),{pendingBookings:1,whatsappAttention:0});
   const list = await (await fetch(admin+'/bookings?status=pending&q=test&date=2099-01-05',{headers})).json();
   assert.equal(list.bookings.length,1);
   const send = (path,body,method='POST') => fetch(admin+path,{headers,method,body:JSON.stringify(body)});
@@ -109,6 +118,13 @@ test('HTTP booking workflow in an isolated PostgreSQL session', {
   assert.equal(completionResult.notification,'failed');
   assert.match(completionResult.notificationError,/HTTP 503/);
   assert.equal(sentMessages.length,1);
+  const failures = await (await fetch(admin+'/notifications?status=failed',{headers})).json();
+  assert.equal(failures.byStatus.failed,1);
+  assert.equal(failures.notifications[0].id,a.bookingId);
+  assert.equal(failures.notifications[0].retryable,true);
+  const attention=await (await fetch(admin+'/notifications?status=attention',{headers})).json();
+  assert.ok(attention.notifications.some(n=>n.id===a.bookingId));
+  assert.deepEqual(await navCounts(),{pendingBookings:0,whatsappAttention:1});
   const retried = await send('/bookings/'+a.bookingId+'/notify-completed',{});
   assert.equal(retried.status,200);
   assert.equal((await retried.json()).notification,'accepted');
@@ -139,6 +155,79 @@ test('HTTP booking workflow in an isolated PostgreSQL session', {
   assert.deepEqual(statistics.byStatus,{
     pending:0,contacted:0,confirmed:1,in_progress:0,completed:2,cancelled:0
   });
+  const getAdmin = async route => {
+    const response = await fetch(admin+route,{headers});
+    assert.equal(response.status,200,route);
+    return response.json();
+  };
+  const schedule = await getAdmin('/schedule?date=2099-01-05');
+  assert.deepEqual(schedule.bays,[1]);
+  assert.equal(schedule.appointments.length,1);
+  assert.equal(schedule.appointments[0].id,other.bookingId);
+  assert.equal(schedule.appointments[0].starts,'10:00');
+  assert.equal(schedule.unassigned,0);
+  const customers = await getAdmin('/customers?q=0712345678');
+  assert.equal(customers.matchingCount,1);
+  assert.equal(customers.customers[0].bookings,3);
+  assert.equal(customers.customers[0].completed,2);
+  assert.equal(customers.customers[0].completed_value,2000);
+  const history = await getAdmin('/bookings?customerPhone=254712345678');
+  assert.equal(history.bookings.length,3);
+  const exact = await getAdmin('/bookings?bookingId='+a.bookingId);
+  assert.equal(exact.bookings.length,1);
+  assert.equal(exact.bookings[0].id,a.bookingId);
+  assert.equal((await getAdmin('/bookings?customerPhone=254712345679')).bookings.length,0);
+  const notifications = await getAdmin('/notifications');
+  assert.equal(notifications.byStatus.accepted,1);
+  assert.equal(notifications.byStatus.failed,0);
+  assert.equal(notifications.notifications.length,1,'Customers without opt-in are excluded');
+  assert.equal(notifications.notifications[0].retryable,false);
+  assert.deepEqual(await navCounts(),{pendingBookings:0,whatsappAttention:0});
+  await client.query("UPDATE pg_temp.booking_requests SET requested_date=(now() AT TIME ZONE 'Africa/Nairobi')::date WHERE id=$1",[a.bookingId]);
+  const analytics = await getAdmin('/analytics?days=7');
+  assert.equal(analytics.daily.length,7);
+  assert.deepEqual(analytics.previous,{completedCount:0,completedValue:0,openValue:0});
+  const overview=await getAdmin('/overview');
+  assert.equal(overview.username,'tester');
+  assert.equal(overview.daily.length,7);
+  assert.equal(overview.todayCompleted,1);
+  assert.equal(overview.todayValue,950);
+  assert.equal(overview.physicalBays,1);
+  assert.ok(overview.upcoming.some(b=>b.id===other.bookingId));
+  assert.equal((await getAdmin('/notifications?status=attention')).notifications.length,0);
+  assert.equal(analytics.daily.reduce((sum,d)=>sum+d.completedValue,0),950);
+  assert.equal(analytics.daily.reduce((sum,d)=>sum+d.completedCount,0),1);
+  assert.ok(analytics.popularItems.some(item=>item.kind==='package' && item.item==='quick' && item.count===1));
+  for (const route of ['/schedule?date=2026-02-30','/analytics?days=365','/customers?page=-1','/notifications?status=delivered','/bookings?customerPhone=0712345678']) {
+    assert.equal((await fetch(admin+route,{headers})).status,400,route);
+  }
+  // A motorcycle shares the same bay, but must use only motorcycle services.
+  const bikeData={...data,vehicleId:'motorcycle',packageId:'bike_full',serviceIds:[],whatsappUpdatesOptIn:false};
+  const bikePost=body=>fetch(url+'/bookings',{method:'POST',headers:{'Content-Type':'application/json','Idempotency-Key':randomUUID()},body:JSON.stringify(body)});
+  assert.equal((await bikePost({...bikeData,packageId:'quick'})).status,400);
+  assert.equal((await bikePost({...bikeData,serviceIds:['vacuum']})).status,400);
+  const bikeResponse=await bikePost(bikeData);
+  assert.equal(bikeResponse.status,201);
+  const bike=await bikeResponse.json();
+  assert.equal(bike.booking.vehicle,'Motorcycle / Sport Bike');
+  assert.equal(bike.booking.estimatedTotal,850);
+  const bikeList=await getAdmin('/bookings?vehicle=motorcycle');
+  assert.equal(bikeList.bookings.length,1);assert.equal(bikeList.bookings[0].id,bike.bookingId);
+  const bikeSlot='/bookings/'+bike.bookingId+'/status';
+  assert.equal((await send(bikeSlot,{...slot,starts:'10:15',ends:'11:15'},'PATCH')).status,423);
+  assert.equal((await send(bikeSlot,{...slot,starts:'10:30',ends:'11:30'},'PATCH')).status,200);
+  assert.ok((await getAdmin('/schedule?date=2099-01-05')).appointments.some(b=>b.vehicle_id==='motorcycle'));
+  assert.ok((await getAdmin('/settings')).rates.some(r=>r.item==='bike_body'&&r.vehicle==='motorcycle'&&r.amount===250));
+  assert.equal((await send('/rates',{item:'bike_body',vehicle:'motorcycle',previous:250,amount:300},'PATCH')).status,204);
+  await require('../src/rates').seed();
+  assert.equal((await getAdmin('/settings')).rates.find(r=>r.item==='bike_body'&&r.vehicle==='motorcycle').amount,300);
+  assert.equal((await (await bikePost({...bikeData,packageId:null,serviceIds:['bike_body']})).json()).booking.estimatedTotal,300);
+  assert.equal((await send(bikeSlot,{status:'completed',previous:'confirmed'},'PATCH')).status,200);
+  await client.query("UPDATE pg_temp.booking_requests SET requested_date=(now() AT TIME ZONE 'Africa/Nairobi')::date WHERE id=$1",[bike.bookingId]);
+  const bikeAnalytics=await getAdmin('/analytics?days=7');
+  assert.deepEqual(bikeAnalytics.byVehicle.find(v=>v.vehicleId==='motorcycle'),{vehicleId:'motorcycle',completedCount:1,completedValue:850,openValue:0});
+  assert.ok(bikeAnalytics.popularItems.some(i=>i.item==='bike_full'));
+  assert.equal(sentMessages.length,2,'Motorcycle without opt-in does not send a notification');
   assert.equal((await fetch(admin+'/logout',{headers,method:'POST',body:'{}'})).status,204);
   assert.equal((await fetch(admin+'/bookings',{headers})).status,401);
   await assert.rejects(client.query("UPDATE pg_temp.booking_requests SET status='invalid'"),{code:'23514'});

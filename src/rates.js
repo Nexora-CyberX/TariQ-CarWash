@@ -9,8 +9,8 @@ async function loadRates() {
     if (!amount) throw Error('Missing rate. Run npm run migrate.');
     return amount;
   }
-  const services = catalog.services.map(({id,name}) => ({
-    id,name, prices:Object.fromEntries(catalog.vehicles.map(v=>[v.id,get(id,v.id)]))
+  const services = catalog.services.map(({id,name,prices}) => ({
+    id,name, prices:Object.fromEntries(Object.keys(prices).map(vehicle=>[vehicle,get(id,vehicle)]))
   }));
   const packages = catalog.packages.map(pkg=>({...pkg,discount:get(pkg.id,'discount')/100}));
   return {vehicles:catalog.vehicles,services,packages};
