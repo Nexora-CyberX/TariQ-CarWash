@@ -1,3 +1,6 @@
+/**
+ * @file Customer-facing calculator, HTML, gallery, phone controls and network-context regression tests.
+ */
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -7,6 +10,10 @@ const { catalog, createBooking } = require('../src/booking');
 const now = new Date('2027-01-01T10:00:00Z');
 const details = { name: 'Example Customer', phone: '0712 345 678', date: '2027-01-04', time: '09:30', notes: '', whatsappUpdatesOptIn: false };
 
+/**
+ * Regression scenario: live catalog validates sparse vehicle rates and rejects missing, invalid or incompatible references.
+ * @returns {void}
+ */
 test('live catalog validates sparse vehicle rates and rejects missing, invalid or incompatible references', () => {
   assert.equal(C.validateCatalog(catalog), true);
   const bad = structuredClone(catalog); bad.services[0].prices.suv = 0;
@@ -15,6 +22,10 @@ test('live catalog validates sparse vehicle rates and rejects missing, invalid o
   assert.equal(C.validateCatalog(invalid), false);
 });
 
+/**
+ * Regression scenario: calculator matches server pricing for every nonempty service combination and vehicle.
+ * @returns {void}
+ */
 test('calculator matches server pricing for every nonempty service combination and vehicle', () => {
   for (const vehicle of catalog.vehicles) {
     const services = C.servicesFor(catalog, vehicle.id), packages = C.packagesFor(catalog, vehicle.id);
@@ -37,6 +48,10 @@ test('calculator matches server pricing for every nonempty service combination a
   }
 });
 
+/**
+ * Regression scenario: calculator uses updated catalog prices, applies rounded discounts and does not show false savings.
+ * @returns {void}
+ */
 test('calculator uses updated catalog prices, applies rounded discounts and does not show false savings', () => {
   const updated = structuredClone(catalog); updated.services.find(s => s.id === 'body').prices.saloon = 700;
   const state = { vehicle: 'saloon', packageId: 'quick', extras: new Set(['body', 'engine']) };
@@ -46,6 +61,10 @@ test('calculator uses updated catalog prices, applies rounded discounts and does
   assert.equal(C.calculate(updated, { vehicle: 'saloon', packageId: null, extras: new Set() }).total, 0);
 });
 
+/**
+ * Regression scenario: customer validation respects Nairobi dates, Sunday closure, phone and consent.
+ * @returns {void}
+ */
 test('customer validation respects Nairobi dates, Sunday closure, phone and consent', () => {
   assert.equal(C.businessDate(new Date('2027-01-01T21:01:00Z')), '2027-01-02');
   const result = C.validDetails(details, now); assert.equal(result.values.phone, '254712345678'); assert.equal(result.values.whatsappUpdatesOptIn, false);
@@ -57,6 +76,10 @@ test('customer validation respects Nairobi dates, Sunday closure, phone and cons
   assert.equal(C.validDetails({ ...details, phone: 'abc' }, now).field, 'phone');
 });
 
+/**
+ * Regression scenario: WhatsApp receipt uses saved request values and never claims a confirmed appointment.
+ * @returns {void}
+ */
 test('WhatsApp receipt uses saved request values and never claims a confirmed appointment', () => {
   const saved = { bookingId: '19', booking: { vehicle: 'Saloon / hatchback', package: 'Quick Clean', services: ['Engine Wash'], estimatedTotal: 950, date: '2027-01-04', time: '09:30' } };
   const url = new URL(C.whatsappUrl(saved, { ...details, phone: '254712345678' }));
@@ -64,6 +87,10 @@ test('WhatsApp receipt uses saved request values and never claims a confirmed ap
   assert.match(url.searchParams.get('text'), /request #19/); assert.match(url.searchParams.get('text'), /not yet confirmed/); assert.match(url.searchParams.get('text'), /KES 950/);
 });
 
+/**
+ * Regression scenario: client HTML has four stages, separate receipt and a linked script for each asset.
+ * @returns {void}
+ */
 test('client HTML has four stages, separate receipt and a linked script for each asset', () => {
   const root = path.join(__dirname, '../public'), html = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), gallery = fs.readFileSync(path.join(root, 'gallery.html'), 'utf8');
   assert.deepEqual([...html.matchAll(/data-step-panel="(\d+)"/g)].map(m => Number(m[1])), [1, 2, 3, 4]);
@@ -80,6 +107,10 @@ test('client HTML has four stages, separate receipt and a linked script for each
   for (const [_, id] of galleryJs.matchAll(/\bel\('([^']+)'\)/g)) assert.ok(gallery.includes('id="' + id + '"'), 'Missing gallery id ' + id);
   for (const [_, asset] of galleryJs.matchAll(/(?:before|after): '([^']+)'/g)) assert.ok(fs.existsSync(path.join(root, decodeURIComponent(asset))), 'Missing gallery photo ' + asset);
 });
+/**
+ * Regression scenario: motorcycle catalog contains only approved services and exact package totals.
+ * @returns {void}
+ */
 test('motorcycle catalog contains only approved services and exact package totals', () => {
   assert.deepEqual(C.servicesFor(catalog, 'motorcycle').map(x => x.id), ['bike_body', 'bike_engine', 'bike_rims', 'bike_chain', 'bike_polish', 'bike_seat']);
   assert.deepEqual(C.packagesFor(catalog, 'motorcycle').map(x => [x.id, C.packagePrice(catalog, x, 'motorcycle')]), [['bike_quick', 350], ['bike_full', 850], ['bike_showroom', 1350]]);
@@ -89,6 +120,10 @@ test('motorcycle catalog contains only approved services and exact package total
   const invalid = structuredClone(catalog); invalid.packages[0].includes.push('bike_body'); assert.equal(C.validateCatalog(invalid), false);
 });
 
+/**
+ * Regression scenario: switching vehicles removes incompatible selections and preserves eligible car choices.
+ * @returns {void}
+ */
 test('switching vehicles removes incompatible selections and preserves eligible car choices', () => {
   const prior = { vehicle: 'saloon', packageId: 'quick', extras: new Set(['engine']) };
   const car = C.reconcileSelection(catalog, prior, 'suv');
@@ -99,19 +134,27 @@ test('switching vehicles removes incompatible selections and preserves eligible 
   assert.equal(C.reconcileSelection(catalog, { vehicle: 'motorcycle', packageId: 'bike_full', extras: new Set(['bike_seat']) }, 'van').removed, true);
 });
 
+/**
+ * Regression scenario: motorcycle card and detail pages connect all six services to the booking workflow.
+ * @returns {void}
+ */
 test('motorcycle card and detail pages connect all six services to the booking workflow', () => {
   const html = fs.readFileSync(path.join(__dirname, '../public/index.html'), 'utf8');
   const js = fs.readFileSync(path.join(__dirname, '../public/js/gallery-detail.js'), 'utf8');
   for (const service of C.servicesFor(catalog, 'motorcycle')) {
     assert.ok(html.includes('data-pick-service="' + service.id + '"'));
     assert.ok(html.includes('/gallery.html?service=' + service.id));
-    assert.ok(js.includes(service.id + ': {name:'));
+    assert.match(js, new RegExp('\\b' + service.id + '\\s*:\\s*\\{\\s*name\\s*:'));
   }
   const receipt = { bookingId: '42', booking: { vehicle: 'Motorcycle / Sport Bike', package: 'Full Bike Clean', services: [], estimatedTotal: 850, date: '2027-01-04', time: null } };
   const msg = new URL(C.whatsappUrl(receipt, details)).searchParams.get('text');
   assert.match(msg, /Motorcycle \/ Sport Bike/); assert.match(msg, /Full Bike Clean/); assert.match(msg, /KES 850/);
 });
 
+/**
+ * Regression scenario: all motorcycle gallery pairs load, compare, expand and preserve their booking links.
+ * @returns {Promise<void>}
+ */
 test('all motorcycle gallery pairs load, compare, expand and preserve their booking links', async () => {
   const vm = require('node:vm');
   const root = path.join(__dirname, '../public');
@@ -121,6 +164,10 @@ test('all motorcycle gallery pairs load, compare, expand and preserve their book
   for (const service of C.servicesFor(catalog, 'motorcycle')) {
     const id = service.id;
     const elements = new Map();
+    /**
+     * Construct a minimal mock gallery element.
+     * @returns {Object}
+     */
     const element = () => ({
       hidden: false, open: false, attrs: {}, handlers: {}, children: [], value: '50', textContent: '',
       style: { values: {}, setProperty(key, value) { this.values[key] = value; } },
@@ -134,6 +181,11 @@ test('all motorcycle gallery pairs load, compare, expand and preserve their book
       close() { this.open = false; this.handlers.close?.(); },
       focus() { }
     });
+    /**
+     * Return or create the mock element with the given ID.
+     * @param {string} id - Stable identifier or HTML element ID.
+     * @returns {Object}
+     */
     const get = id => { if (!elements.has(id)) elements.set(id, element()); return elements.get(id); };
     const servicesLink = element();
     const document = { title: '', getElementById: get, createElement: element, querySelectorAll: () => [servicesLink] };
@@ -162,13 +214,17 @@ test('all motorcycle gallery pairs load, compare, expand and preserve their book
     get('photo-close').handlers.click(); assert.equal(get('photo-dialog').open, false);
     assert.equal(get('gallery-book-link').href, '/?service=' + id + '&vehicle=motorcycle#prices');
     assert.equal(get('gallery-start').textContent, C.money(C.startingPrice(service)));
-    const card = html.match(new RegExp('<article class="service-card bike-service-card"><a class="service-media" href="/gallery.html\\?service=' + id + '"[^>]*><img src="([^"]+)"'));
+    const card = html.match(new RegExp('<article class="service-card bike-service-card">\\s*<a\\s+class="service-media"\\s+href="/gallery.html\\?service=' + id + '"[^>]*>\\s*<img\\s+src="([^"]+)"'));
     assert.ok(card, 'Missing photo card for ' + id);
     assert.ok(fs.existsSync(path.join(root, decodeURIComponent(card[1]))), card[1]);
   }
   assert.equal(paths.size, 12);
 });
 
+/**
+ * Regression scenario: homepage and gallery use an accessible phone icon with the original tel link.
+ * @returns {void}
+ */
 test('homepage and gallery use an accessible phone icon with the original tel link', () => {
   for (const page of ['index.html', 'gallery.html']) {
     const html = fs.readFileSync(path.join(__dirname, '../public', page), 'utf8');
@@ -181,6 +237,10 @@ test('homepage and gallery use an accessible phone icon with the original tel li
   }
 });
 
+/**
+ * Regression scenario: centered services selector preserves both accessible category controls and grids.
+ * @returns {void}
+ */
 test('centered services selector preserves both accessible category controls and grids', () => {
   const vm = require('node:vm');
   const html = fs.readFileSync(path.join(__dirname, '../public/index.html'), 'utf8');
@@ -190,13 +250,13 @@ test('centered services selector preserves both accessible category controls and
   assert.ok(intro);
   assert.match(intro[1], /id="services-heading"/);
   assert.match(intro[1], /class="services-description"/);
-  assert.match(intro[1], /id="car-services-tab" aria-pressed="true" aria-controls="car-service-grid"/);
-  assert.match(intro[1], /id="motorcycle-services-tab" aria-pressed="false" aria-controls="motorcycle-service-grid"/);
+  assert.match(intro[1], /id="car-services-tab"\s+aria-pressed="true"\s+aria-controls="car-service-grid"/);
+  assert.match(intro[1], /id="motorcycle-services-tab"\s+aria-pressed="false"\s+aria-controls="motorcycle-service-grid"/);
   assert.match(html, /<div id="motorcycle-service-grid"[^>]* hidden>/);
-  assert.match(css, /\.services-heading\{text-align:center/);
+  assert.match(css, /\.services-heading\s*\{\s*text-align\s*:\s*center/);
   assert.match(css, /@keyframes service-category-enter/);
   const elements = Object.fromEntries(['car-service-grid', 'motorcycle-service-grid', 'car-services-tab', 'motorcycle-services-tab'].map(id => [id, { hidden: false, attrs: {}, setAttribute(key, value) { this.attrs[key] = value; } }]));
-  const switcher = js.match(/function setServiceGroup\(group\)\{[\s\S]*?\n\}/)[0];
+  const switcher = js.match(/function setServiceGroup\(group\)\s*\{[\s\S]*?\r?\n\}/)[0];
   const context = { el: id => elements[id] };
   vm.createContext(context);
   vm.runInContext(switcher + ';setServiceGroup("motorcycle")', context);
@@ -209,22 +269,30 @@ test('centered services selector preserves both accessible category controls and
   assert.equal(elements['car-services-tab'].attrs['aria-pressed'], 'true');
 });
 
+/**
+ * Regression scenario: pricing and booking uses the matching centered introduction without changing the booking flow.
+ * @returns {void}
+ */
 test('pricing and booking uses the matching centered introduction without changing the booking flow', () => {
   const html = fs.readFileSync(path.join(__dirname, '../public/index.html'), 'utf8');
   const css = fs.readFileSync(path.join(__dirname, '../public/css/style.css'), 'utf8');
   assert.match(html, /<section id="prices" class="booking-section" aria-labelledby="booking-heading">/);
   assert.match(html, /<div class="booking-heading">\s*<p class="section-kicker">Pricing &amp; booking<\/p>\s*<h2 id="booking-heading">Build your wash\.<\/h2>\s*<p class="booking-description">[^<]*Kenyan shillings\.<\/p>/);
-  assert.match(css, /\.booking-heading,\.services-heading\{text-align:center/);
-  assert.match(css, /\.booking-description,\.services-description\{max-width:540px;margin:15px auto 0/);
+  assert.match(css, /\.booking-heading,\s*\.services-heading\s*\{\s*text-align\s*:\s*center/);
+  assert.match(css, /\.booking-description,\s*\.services-description\s*\{\s*max-width\s*:\s*540px;\s*margin\s*:\s*15px auto 0/);
   assert.deepEqual([...html.matchAll(/data-step-link="(\d+)"/g)].map(m => Number(m[1])), [1, 2, 3, 4]);
   assert.deepEqual([...html.matchAll(/data-step-panel="(\d+)"/g)].map(m => Number(m[1])), [1, 2, 3, 4]);
 });
 
+/**
+ * Regression scenario: HTTP phone testing generates valid random request IDs and keeps identical retry keys in memory.
+ * @returns {Promise<void>}
+ */
 test('HTTP phone testing generates valid random request IDs and keeps identical retry keys in memory', async () => {
   const { webcrypto } = require('node:crypto');
   const vm = require('node:vm');
   const script = fs.readFileSync(path.join(__dirname, '../public/js/script.js'), 'utf8');
-  const fn = script.match(/async function requestIdentity\(body\)\{[\s\S]*?\n\}/)[0];
+  const fn = script.match(/async function requestIdentity\(body\)\s*\{[\s\S]*?\r?\n\}/)[0];
   const crypto = { getRandomValues: bytes => webcrypto.getRandomValues(bytes) };
   const fakeStorage = { getItem() { assert.fail('LAN request details must not be persisted'); }, setItem() { assert.fail('LAN request details must not be persisted'); } };
   const context = { C, crypto, pendingKeys: new Map(), navigator: {}, localStorage: fakeStorage };

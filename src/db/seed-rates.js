@@ -1,3 +1,6 @@
+/**
+ * @file Seed missing catalog rates without overwriting existing price settings.
+ */
 require('dotenv').config();
 const pool = require('../config/database');
 const loadRates = require('../rates');

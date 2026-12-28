@@ -1,7 +1,7 @@
 {
-  "name": "tariq-carwas",
+  "name": "tariq-carwash",
   "version": "1.0.0",
-  "description": "A responsive website for TariQ CarWash, planned to grow into a full-stack booking application.",
+  "description": "A responsive website and a full stack booking application for TariQ CarWash.",
   "main": "server.js",
   "directories": {
     "doc": "docs"
@@ -13,7 +13,9 @@
     "migrate": "node src/db/migrate.js",
     "seed:rates": "node src/db/seed-rates.js",
     "test:db": "node --test test/database.test.js",
-    "staff:add": "node src/accounts.js"
+    "staff:add": "node src/accounts.js",
+    "backup:db": "node src/db/backup.js backup",
+    "restore:db": "node src/db/backup.js restore"
   },
   "repository": {
     "type": "git",

@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 
+<!-- Page metadata, shared stylesheet and deferred navigation, calculator and booking scripts. -->
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,6 +11,7 @@
     <title>TariQ CarWash | Professional vehicle care</title>
     <link rel="stylesheet" href="/css/style.css">
     <link rel="preload" as="image" href="/images/hero1.jpg">
+    <script defer src="/js/business-profile.js"></script>
     <script defer src="/js/site-nav.js"></script>
     <script defer src="/js/booking-calculator.js"></script>
     <script defer src="/js/script.js"></script>
@@ -17,11 +19,12 @@
 
 <body class="home-page">
     <a class="skip-link" href="#home">Skip to content</a>
+    <!-- Shared brand, navigation, click-to-call action and booking shortcut. Update contact and branding for a new owner. -->
     <header id="site-header" class="site-header">
         <div class="header-inner">
-            <a href="/#home" class="brand"><span class="brand-symbol"><svg viewBox="0 0 24 24" aria-hidden="true">
+            <a href="/#home" class="brand"><img data-business-logo class="profile-logo" hidden alt=""><span class="brand-symbol" data-default-logo><svg viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M12 2.5C12 2.5 5 10.2 5 15a7 7 0 0 0 14 0c0-4.8-7-12.5-7-12.5z" />
-                    </svg></span><span>TariQ<span class="brand-accent"> CarWash</span></span></a>
+                    </svg></span><span data-business-name>TariQ<span class="brand-accent"> CarWash</span></span></a>
             <nav id="nav-menu" class="site-nav" aria-label="Main navigation">
                 <a href="#home" aria-current="page">Home</a>
                 <a href="#services">Services</a>
@@ -44,6 +47,7 @@
             tabindex="-1"></button>
     </header>
     <main>
+        <!-- Hero: business promise, opening-hours status and booking/service links. -->
         <section id="home" class="hero">
             <div class="hero-media" aria-hidden="true"></div>
             <div class="hero-inner">
@@ -61,9 +65,10 @@
             <div class="hero-bottom">
                 <div><strong>Exterior &amp; interior</strong><span>Care for every detail</span></div>
                 <div><strong>Vehicle-based pricing</strong><span>See your estimate up front</span></div>
-                <div><strong>Mon–Sat · 7 AM–5 PM</strong><span>Kenya time</span></div>
+                <div><strong data-business-hours>Mon–Sat · 7 AM–5 PM</strong><span>Kenya time</span></div>
             </div>
         </section>
+        <!-- Service catalog: category selector toggles car/van and motorcycle grids; card IDs match the server catalog. -->
         <section id="services" class="section-wrap services-section" aria-labelledby="services-heading">
             <div class="services-heading">
                 <p class="section-kicker">Our services</p>
@@ -80,6 +85,7 @@
                                 class="vehicle-silhouette motorcycle"><i></i><i></i></span></span><span>Motorcycles</span></button>
                 </div>
             </div>
+            <!-- Car and van service cards with gallery links, starting prices and service selection. -->
             <div id="car-service-grid" class="service-grid">
                 <article class="service-card"><a class="service-media" href="/gallery.html?service=body"
                         aria-label="View Body Wash gallery"><img src="/images/bodywash.jpg"
@@ -154,6 +160,7 @@
                     </div>
                 </article>
             </div>
+            <!-- Motorcycle-specific introduction, gallery links and service cards. -->
             <div id="motorcycle-service-grid" class="motorcycle-services" hidden>
                 <div class="bike-intro">
                     <div class="bike-intro-copy">
@@ -256,12 +263,13 @@
                 </div>
             </div>
         </section>
+        <!-- Business benefits and supporting photo; customize the owner-specific copy and imagery. -->
         <section id="why-tariq" class="why-section">
             <div class="section-wrap why-layout">
                 <div class="why-image"><img src="/images/clean.jpg"
                         alt="Close-up of a vehicle seat being carefully cleaned" loading="lazy" decoding="async"></div>
                 <div class="why-copy">
-                    <p class="section-kicker">Why TariQ CarWash</p>
+                    <p class="section-kicker"><span data-business-name>TariQ CarWash</span></p>
                     <h2>Every detail matters.</h2>
                     <p>Choose the care that suits your vehicle, from a regular wash to complete car or motorcycle
                         detailing.</p>
@@ -291,6 +299,7 @@
                 </div>
             </div>
         </section>
+        <!-- Booking configurator: four steps with server-authoritative pricing and a separate saved-request receipt. -->
         <section id="prices" class="booking-section" aria-labelledby="booking-heading">
             <div class="section-wrap">
                 <div class="booking-heading">
@@ -304,6 +313,7 @@
                         class="btn btn-outline" type="button">Retry prices</button>
                 </div>
                 <div id="booking-workspace" class="booking-workspace" aria-busy="true">
+                    <!-- Accessible progress indicator; data-step-link values map to the four step panels. -->
                     <ol class="booking-steps" aria-label="Booking progress">
                         <li><button type="button" data-step-link="1" aria-current="step" disabled><span
                                     class="step-number">1</span><span>Vehicle</span></button></li>
@@ -314,12 +324,15 @@
                         <li><button type="button" data-step-link="4" disabled><span
                                     class="step-number">4</span><span>Review</span></button></li>
                     </ol>
+                    <!-- Customer booking form; browser previews and validates but the API is the source of truth. -->
                     <form id="booking-form" novalidate>
                         <div class="configurator-layout">
                             <div class="configurator-main">
+                                <!-- Step 1: vehicle category and compatible package price preview. -->
                                 <div class="step-panel" data-step-panel="1">
                                     <h3 class="step-title" tabindex="-1">What do you drive or ride?</h3>
                                     <p class="step-description">Select your vehicle to see the correct prices.</p>
+                                    <!-- Vehicle radio group populated from the live catalog. -->
                                     <fieldset class="vehicle-picker">
                                         <legend class="sr-only">Your vehicle</legend>
                                         <div id="vehicle-options" class="vehicle-options">
@@ -331,6 +344,7 @@
                                         next.</p>
                                     <div id="vehicle-preview" class="vehicle-preview" hidden></div>
                                 </div>
+                                <!-- Step 2: packages and individual services; included services must not be selected twice. -->
                                 <div class="step-panel" data-step-panel="2" hidden>
                                     <div class="panel-heading">
                                         <div>
@@ -352,6 +366,7 @@
                                     <div id="service-list" class="service-list"></div>
                                     <p id="package-match" class="match-note" hidden></p>
                                 </div>
+                                <!-- Step 3: contact details, date/time preference, notes and optional WhatsApp consent. -->
                                 <div class="step-panel" data-step-panel="3" hidden>
                                     <h3 class="step-title" tabindex="-1">Your appointment details</h3>
                                     <p class="step-description">Tell us when you would like to visit and how we can
@@ -367,12 +382,11 @@
                                     <div class="form-row-split">
                                         <div class="form-row"><label for="date">Requested date</label><input type="date"
                                                 id="date" name="date" aria-describedby="date-help" required><small
-                                                id="date-help" class="form-hint">Monday to Saturday; closed
-                                                Sundays.</small></div>
+                                                id="date-help" class="form-hint" data-business-hours>Choose an open day.</small></div>
                                         <div class="form-row"><label for="time">Preferred time <span
                                                     class="optional">(optional)</span></label><input type="time"
                                                 id="time" name="time" min="07:00" max="17:00"
-                                                aria-describedby="time-help"><small id="time-help"
+                                                aria-describedby="time-help"><small id="time-help" data-business-hours
                                                 class="form-hint">7:00 AM–5:00 PM, Kenya time.</small></div>
                                     </div>
                                     <div class="form-row"><label for="notes">Notes <span
@@ -381,13 +395,20 @@
                                             placeholder="Vehicle model, number plate or special requests"></textarea>
                                     </div><label class="whatsapp-opt-in" for="whatsapp-updates"><input type="checkbox"
                                             id="whatsapp-updates" name="whatsappUpdatesOptIn"><span>I agree to receive
-                                            booking status updates from TariQ CarWash via WhatsApp.</span></label>
+                                            booking status updates from <span data-business-name>TariQ CarWash</span> via WhatsApp.</span></label>
                                 </div>
+                                <!-- Step 4: review all selections and customer details before saving the request. -->
                                 <div class="step-panel" data-step-panel="4" hidden>
                                     <h3 class="step-title" tabindex="-1">Review your request</h3>
                                     <p class="step-description">Check the details before we save your booking request.
                                     </p>
                                     <div id="review-details" class="review-details"></div>
+                                    <!-- Customer preference is recorded now; prompts are available only after staff confirmation. -->
+                                    <fieldset class="payment-choice"><legend>How would you like to pay via M-PESA?</legend>
+                                        <label><input type="radio" name="paymentPreference" value="deposit" checked><span>Pay <strong id="deposit-percent">30%</strong> deposit <small id="deposit-preview"></small></span></label>
+                                        <label><input type="radio" name="paymentPreference" value="full"><span>Pay full amount <small id="full-preview"></small></span></label>
+                                        <p>No payment is taken now. Our team will send a secure payment link after confirming your booking.</p>
+                                    </fieldset>
                                     <div class="notice"><strong>Request, not a confirmed appointment</strong>
                                         <p>Submitting saves your request for our team to review. Your time is not
                                             reserved until we confirm availability. You can send the saved details to us
@@ -399,6 +420,7 @@
                                 <button id="previous-step" type="button" class="btn btn-outline previous-step"
                                     hidden><span aria-hidden="true">←</span> Back</button>
                             </div>
+                            <!-- Live order summary, savings, estimated total and step/submission controls. -->
                             <aside class="order-summary" aria-labelledby="order-title">
                                 <div class="order-header">
                                     <h3 id="order-title">Your wash</h3><button id="edit-selection" class="text-button"
@@ -421,6 +443,7 @@
                         </div>
                     </form>
                 </div>
+                <!-- Saved booking receipt; pending confirmation is distinct from a confirmed appointment. -->
                 <div id="booking-receipt" class="booking-receipt" hidden aria-labelledby="receipt-title">
                     <div class="receipt-icon" aria-hidden="true">✓</div>
                     <h3 id="receipt-title" tabindex="-1">Booking request saved.</h3>
@@ -439,6 +462,7 @@
                 </noscript>
             </div>
         </section>
+        <!-- Public contact details, business hours and FAQs; keep consistent with backend scheduling rules. -->
         <section id="contact" class="contact-section section-wrap">
             <div class="section-heading">
                 <div>
@@ -448,16 +472,15 @@
                 <p>Have a question about a service or your booking request? Reach our team directly.</p>
             </div>
             <div class="contact-grid"><a class="contact-card" href="tel:+254792750254"><span class="contact-symbol"
-                        aria-hidden="true">☎</span><span class="contact-label">Call us</span><strong>0792 750
-                        254</strong><span class="contact-action">Call TariQ <span
+                        aria-hidden="true">☎</span><span class="contact-label">Call us</span><strong data-business-phone>0792 750 254</strong><span class="contact-action">Call us <span
                             aria-hidden="true">↗</span></span></a><a class="contact-card whatsapp-card"
                     href="https://wa.me/254792750254" target="_blank" rel="noopener noreferrer"><span
                         class="contact-symbol" aria-hidden="true">◉</span><span
-                        class="contact-label">WhatsApp</span><strong>0792 750 254</strong><span
+                        class="contact-label">WhatsApp</span><strong data-business-whatsapp>0792 750 254</strong><span
                         class="contact-action">Start a chat <span aria-hidden="true">↗</span></span></a>
                 <div class="contact-card hours-card"><span class="contact-symbol" aria-hidden="true">◷</span><span
-                        class="contact-label">Opening hours</span><strong>Mon–Sat, 7 AM–5 PM</strong>
-                    <p>Closed Sundays · East Africa Time</p>
+                        class="contact-label">Opening hours</span><strong data-business-hours>Mon–Sat, 7 AM–5 PM</strong>
+                    <p>East Africa Time</p>
                 </div>
             </div>
             <div class="faq-layout">
@@ -478,8 +501,7 @@
                     </details>
                     <details>
                         <summary>Can I book on a Sunday?</summary>
-                        <p>We are closed on Sundays. Requests can be made for Monday through Saturday between 7 AM and 5
-                            PM, Kenya time.</p>
+                        <p data-business-hours>Mon–Sat, 07:00–17:00 EAT</p>
                     </details>
                     <details>
                         <summary>How much will my wash cost?</summary>
@@ -490,29 +512,31 @@
             </div>
         </section>
     </main>
+    <!-- Footer brand and contact/navigation links. -->
     <footer class="site-footer">
         <div class="section-wrap footer-grid">
-            <div class="footer-brand"><a href="/#home" class="brand"><span class="brand-symbol"><svg viewBox="0 0 24 24"
+            <div class="footer-brand"><a href="/#home" class="brand"><img data-business-logo class="profile-logo" hidden alt=""><span class="brand-symbol" data-default-logo><svg viewBox="0 0 24 24"
                             aria-hidden="true">
                             <path d="M12 2.5C12 2.5 5 10.2 5 15a7 7 0 0 0 14 0c0-4.8-7-12.5-7-12.5z" />
-                        </svg></span><span>TariQ<span class="brand-accent"> CarWash</span></span></a>
+                        </svg></span><span data-business-name>TariQ<span class="brand-accent"> CarWash</span></span></a>
                 <p>Professional vehicle washing and care, with service options for every type of vehicle.</p>
             </div>
             <div>
-                <h2>Explore</h2><a href="#services">Our services</a><a href="#why-tariq">Why TariQ</a><a
+                <h2>Explore</h2><a href="#services">Our services</a><a href="#why-tariq">Why us</a><a
                     href="#prices">Pricing &amp; booking</a>
             </div>
             <div>
-                <h2>Contact</h2><a href="tel:+254792750254">0792 750 254</a><a href="https://wa.me/254792750254"
-                    target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a><span>Mon–Sat · 7 AM–5 PM
-                    EAT</span><span>Closed Sundays</span>
+                <h2>Contact</h2><a data-business-email hidden></a><span data-business-address hidden></span><a href="tel:+254792750254"><span data-business-phone>0792 750 254</span></a><a href="https://wa.me/254792750254"
+                    target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a><span data-business-hours>Mon–Sat · 7 AM–5 PM
+                    EAT</span>
             </div>
         </div>
         <div class="section-wrap footer-bottom">
-            <p>&copy; <span id="year">2026</span> TariQ CarWash. All rights reserved.</p><a href="#home">Back to top
+            <p>&copy; <span id="year">2026</span> <span data-business-name>TariQ CarWash</span>. All rights reserved.</p><a href="#home">Back to top
                 ↑</a>
         </div>
     </footer>
+    <!-- Mobile-only quick call, chat and booking actions. -->
     <div class="mobile-action-bar" id="mobile-action-bar"><a href="tel:+254792750254" class="mobile-contact"
             aria-label="Call TariQ CarWash">☎ <span>Call</span></a><a href="https://wa.me/254792750254" target="_blank"
             rel="noopener noreferrer" class="mobile-contact chat-action">Chat</a><button type="button" id="mobile-book"

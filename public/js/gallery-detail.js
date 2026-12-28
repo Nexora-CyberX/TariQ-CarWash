@@ -1,3 +1,6 @@
+/**
+ * @file Service photo metadata, comparison layouts, full-size viewer, service links and live starting prices.
+ */
 const services = {
   body: {
     name: 'Body Wash',
@@ -93,11 +96,18 @@ const services = {
 
 const serviceId = new URLSearchParams(window.location.search).get('service');
 const service = Object.prototype.hasOwnProperty.call(services, serviceId) ? services[serviceId] : null;
+/**
+ * Find a gallery element by its HTML ID.
+ * @param {string} id - Stable identifier or HTML element ID.
+ * @returns {HTMLElement|null}
+ */
 const el = id => document.getElementById(id);
+// Original photo aspect ratios for comparison frames.
 const ratios = { body: .75, engine: 4 / 3, vacuum: .75, polish: 1, carpet: 1, leather: 1, bike_body: 1248 / 832, bike_engine: 1248 / 832, bike_rims: 831 / 1248, bike_chain: 1088 / 911, bike_polish: 1401 / 736, bike_seat: 1 };
+// Initialize the selected gallery or display a safe unavailable state.
 if (service) {
   const hasPhotos = Boolean(service.before && service.after), sliderAllowed = hasPhotos && serviceId !== 'carpet';
-  document.title = service.name + (hasPhotos ? ' Gallery' : ' | Motorcycle Service') + ' | TariQ CarWash';
+  document.title = service.name + (hasPhotos ? ' Gallery' : ' | Motorcycle Service') + ' | ' + (window.TariQBusiness?.current().name || 'TariQ CarWash');
   el('service-title').textContent = service.name;
   el('breadcrumb-current').textContent = service.name;
   el('service-info-title').textContent = service.name;
@@ -111,16 +121,31 @@ if (service) {
   const slider = el('comparison-slider'), grid = el('comparison-grid'), range = el('comparison-range'), dialog = el('photo-dialog');
   slider.style.setProperty('--ratio', String(ratios[serviceId] || 1));
   grid.style.setProperty('--ratio', String(ratios[serviceId] || 1));
+  /**
+   * Assign the selected original image and accessible description; report a recoverable image load error.
+   * @param {HTMLImageElement} image - Target photo element.
+   * @param {string} stage - Before or after photo stage.
+   * @returns {void}
+   */
   function setPhoto(image, stage) {
     if (image.getAttribute('src') !== service[stage]) image.src = service[stage];
     image.alt = service[stage + 'Alt'];
     image.onerror = () => { el('service-error').textContent = 'A gallery image could not load. You can still choose this service or return to all services.'; el('service-error').hidden = false; };
   }
+  /**
+   * Clamp and update the comparison slider and accessible percentage.
+   * @returns {void}
+   */
   function updateRange() {
     const percent = Math.max(0, Math.min(100, Number(range.value) || 0));
     slider.style.setProperty('--comparison', percent + '%');
     range.setAttribute('aria-valuetext', percent + ' percent before, ' + (100 - percent) + ' percent after');
   }
+  /**
+   * Switch overlay and side-by-side modes, falling back when overlay is unsuitable.
+   * @param {boolean} compare - Whether overlay mode is requested.
+   * @returns {void}
+   */
   function setMode(compare) {
     compare = Boolean(compare && sliderAllowed);
     slider.hidden = !compare; grid.hidden = compare;
@@ -129,6 +154,11 @@ if (service) {
     if (compare) { setPhoto(el('slider-before'), 'before'); setPhoto(el('slider-after'), 'after'); updateRange(); }
     else { setPhoto(el('before-image'), 'before'); setPhoto(el('after-image'), 'after'); }
   }
+  /**
+   * Open the full-size photo dialog and select the requested before or after image.
+   * @param {string} stage - Before or after photo stage.
+   * @returns {void}
+   */
   function showPhoto(stage) {
     setPhoto(el('full-image'), stage);
     el('photo-title').textContent = service.name + ' — ' + (stage === 'before' ? 'Before service' : 'After service');

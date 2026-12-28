@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 
+<!-- Gallery page metadata, shared customer styles, gallery-specific styles and browser scripts. -->
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,6 +10,7 @@
     <title>Service Gallery | TariQ CarWash</title>
     <link rel="stylesheet" href="/css/style.css">
     <link rel="stylesheet" href="/css/gallery-detail.css">
+    <script defer src="/js/business-profile.js"></script>
     <script defer src="/js/site-nav.js"></script>
     <script defer src="/js/booking-calculator.js"></script>
     <script defer src="/js/gallery-detail.js"></script>
@@ -16,11 +18,12 @@
 
 <body class="gallery-page">
     <a class="skip-link" href="#service-title">Skip to service details</a>
+    <!-- Shared brand, site navigation, phone action and service-aware booking link. -->
     <header id="site-header" class="site-header">
         <div class="header-inner">
-            <a href="/#home" class="brand"><span class="brand-symbol"><svg viewBox="0 0 24 24" aria-hidden="true">
+            <a href="/#home" class="brand"><img data-business-logo class="profile-logo" hidden alt=""><span class="brand-symbol" data-default-logo><svg viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M12 2.5C12 2.5 5 10.2 5 15a7 7 0 0 0 14 0c0-4.8-7-12.5-7-12.5z" />
-                    </svg></span><span>TariQ<span class="brand-accent"> CarWash</span></span></a>
+                    </svg></span><span data-business-name>TariQ<span class="brand-accent"> CarWash</span></span></a>
             <nav id="nav-menu" class="site-nav" aria-label="Main navigation"><a href="/#home">Home</a><a
                     href="/#services" aria-current="page">Services</a><a href="/#why-tariq">Why Us</a><a
                     href="/#prices">Pricing &amp; booking</a><a href="/#contact">Contact</a></nav>
@@ -38,7 +41,9 @@
         <button id="nav-backdrop" class="nav-backdrop" type="button" aria-label="Close navigation" hidden
             tabindex="-1"></button>
     </header>
+    <!-- Service-specific gallery; JavaScript resolves the service ID from the query parameter. -->
     <main class="section-wrap gallery-main">
+        <!-- Breadcrumb links preserve the customer service category. -->
         <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/#home">Home</a><span aria-hidden="true">/</span><a
                 href="/#services">Services</a><span aria-hidden="true">/</span><span id="breadcrumb-current"
                 aria-current="page">Gallery</span></nav>
@@ -51,6 +56,7 @@
         <p id="service-error" class="notice" role="status" hidden></p>
         <div id="service-content" hidden>
             <div class="gallery-layout">
+                <!-- Before/after comparison region with alternate side-by-side display. -->
                 <section class="gallery-panel" aria-labelledby="comparison-title">
                     <div class="gallery-panel-heading">
                         <div>
@@ -62,6 +68,7 @@
                                 type="button" id="slider-mode" aria-pressed="true">Compare</button><button type="button"
                                 id="side-mode" aria-pressed="false">Side by side</button></div>
                     </div>
+                    <!-- Overlay comparison slider; CSS custom property controls the reveal. -->
                     <div id="comparison-slider" class="compare-frame">
                         <img id="slider-after" class="comparison-layer after-layer" alt="" decoding="async">
                         <img id="slider-before" class="comparison-layer before-layer" alt="" decoding="async">
@@ -71,6 +78,7 @@
                         <label class="sr-only" for="comparison-range">Reveal before photo</label><input type="range"
                             id="comparison-range" min="0" max="100" value="50" aria-describedby="comparison-help">
                     </div>
+                    <!-- Side-by-side original photographs for accessible comparison. -->
                     <div id="comparison-grid" class="comparison-grid" hidden>
                         <figure class="comparison-panel"><button id="before-open" class="photo-button" type="button"
                                 aria-label="View before photo in full"><img id="before-image" class="comparison-image"
@@ -95,6 +103,7 @@
                             when available.</p>
                     </div>
                 </section>
+                <!-- Service description, current starting price and direct booking/contact actions. -->
                 <aside class="gallery-info">
                     <p class="section-kicker">About this service</p>
                     <h2 id="service-info-title">Vehicle care</h2>
@@ -105,11 +114,11 @@
                         ↗</a>
                     <p class="summary-note">See the current estimate for your vehicle and request an appointment online.
                         Availability is confirmed by our team.</p>
-                    <div class="gallery-contact"><strong>Have a question?</strong><a href="tel:+254792750254">Call 0792
-                            750 254 ↗</a><a href="https://wa.me/254792750254" target="_blank"
+                    <div class="gallery-contact"><strong>Have a question?</strong><a href="tel:+254792750254">Call <span data-business-phone>0792 750 254</span> ↗</a><a href="https://wa.me/254792750254" target="_blank"
                             rel="noopener noreferrer">Chat on WhatsApp ↗</a></div>
                 </aside>
             </div>
+            <!-- Related services, restricted to the same vehicle category. -->
             <section class="other-services" aria-labelledby="other-services-title">
                 <div class="section-heading">
                     <div>
@@ -121,12 +130,13 @@
             </section>
         </div>
     </main>
+    <!-- Shared footer and business contact links. -->
     <footer class="site-footer">
         <div class="section-wrap footer-grid">
-            <div class="footer-brand"><a href="/#home" class="brand"><span class="brand-symbol"><svg viewBox="0 0 24 24"
+            <div class="footer-brand"><a href="/#home" class="brand"><img data-business-logo class="profile-logo" hidden alt=""><span class="brand-symbol" data-default-logo><svg viewBox="0 0 24 24"
                             aria-hidden="true">
                             <path d="M12 2.5C12 2.5 5 10.2 5 15a7 7 0 0 0 14 0c0-4.8-7-12.5-7-12.5z" />
-                        </svg></span><span>TariQ<span class="brand-accent"> CarWash</span></span></a>
+                        </svg></span><span data-business-name>TariQ<span class="brand-accent"> CarWash</span></span></a>
                 <p>Professional vehicle washing and care.</p>
             </div>
             <div>
@@ -134,19 +144,20 @@
                     href="/#prices">Pricing &amp; booking</a>
             </div>
             <div>
-                <h2>Contact</h2><a href="tel:+254792750254">0792 750 254</a><a href="https://wa.me/254792750254"
-                    target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a><span>Mon–Sat · 7 AM–5 PM
-                    EAT</span><span>Closed Sundays</span>
+                <h2>Contact</h2><a data-business-email hidden></a><span data-business-address hidden></span><a href="tel:+254792750254"><span data-business-phone>0792 750 254</span></a><a href="https://wa.me/254792750254"
+                    target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a><span data-business-hours>Mon–Sat · 7 AM–5 PM
+                    EAT</span>
             </div>
         </div>
         <div class="section-wrap footer-bottom">
-            <p>&copy; <span id="year">2026</span> TariQ CarWash. All rights reserved.</p><a href="/#home">Home ↗</a>
+            <p>&copy; <span id="year">2026</span> <span data-business-name>TariQ CarWash</span>. All rights reserved.</p><a href="/#home">Home ↗</a>
         </div>
     </footer>
     <div class="mobile-action-bar" id="mobile-action-bar"><a class="mobile-contact" href="tel:+254792750254">Call</a><a
             class="mobile-contact chat-action" href="https://wa.me/254792750254" target="_blank"
             rel="noopener noreferrer">Chat</a><a id="gallery-mobile-book" href="/#prices" class="btn btn-primary">Choose
             service ↗</a></div>
+    <!-- Full-size photo viewer with before/after controls. -->
     <dialog id="photo-dialog" class="photo-dialog" aria-labelledby="photo-title">
         <div class="photo-dialog-header">
             <h2 id="photo-title">Service photo</h2><button id="photo-close" class="btn btn-on-dark" type="button">Close

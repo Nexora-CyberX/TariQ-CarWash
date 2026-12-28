@@ -1,3 +1,4 @@
+/* Gallery page spacing, breadcrumb and title. */
 .gallery-main {
     padding-block: 32px 65px
 }
@@ -37,6 +38,7 @@
     letter-spacing: -.05em
 }
 
+/* Responsive comparison and service information columns. */
 .gallery-layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(265px, 335px);
@@ -45,6 +47,7 @@
 }
 
 .gallery-panel,
+/* Service description, price and contact actions. */
 .gallery-info {
     border: 1px solid var(--border);
     border-radius: 16px;
@@ -75,6 +78,7 @@
     margin-top: 5px
 }
 
+/* Comparison mode segmented controls. */
 .view-switch {
     display: flex;
     gap: 3px;
@@ -104,6 +108,7 @@
     box-shadow: 0 1px 4px #25293612
 }
 
+/* Overlay comparison layout, original-photo aspect ratio and reveal variable. */
 .compare-frame {
     --comparison: 50%;
     --ratio: 1.333;
@@ -210,6 +215,7 @@
     outline-offset: 4px
 }
 
+/* Side-by-side comparison grid and enlarge buttons. */
 .comparison-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -325,6 +331,7 @@
     text-decoration: underline
 }
 
+/* Related service links. */
 .other-services {
     margin-top: 55px
 }
@@ -366,6 +373,7 @@
     border-color: #e4abaf
 }
 
+/* Modal full-size original photo viewer and stage controls. */
 .photo-dialog {
     width: min(100vw - 28px, 1050px);
     max-height: 95dvh;
@@ -432,6 +440,7 @@
     color: #191a1d
 }
 
+/* Compact desktop: adjust gallery frame and column proportions. */
 @media(max-width:1000px) {
 
     .gallery-panel,
@@ -453,6 +462,7 @@
     }
 }
 
+/* Tablet breakpoint: stack comparison and information. */
 @media(max-width:840px) {
     .gallery-main {
         padding-top: 25px
@@ -479,6 +489,7 @@
     }
 }
 
+/* Phone breakpoint: compact gallery, modal and action controls. */
 @media(max-width:600px) {
     .gallery-title {
         display: block;
@@ -585,6 +596,7 @@
     }
 }
 
+/* Fallback placeholder for a motorcycle service with no uploaded comparison photos. */
 .motorcycle-gallery-notice {
     background: #f7f7f8;
     border: 1px solid var(--border);

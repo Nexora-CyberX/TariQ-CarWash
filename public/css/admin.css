@@ -1,3 +1,4 @@
+/* Staff design tokens; the dashboard has a separate navy/teal theme. */
 :root {
   --ink: #102f43;
   --muted: #536c7a;
@@ -12,6 +13,7 @@
   --shadow: 0 1px 3px rgba(10, 45, 69, .04), 0 6px 18px -12px rgba(10, 45, 69, .18);
 }
 
+/* Reset, body typography, standard inputs, buttons, focus and feedback. */
 * {
   box-sizing: border-box
 }
@@ -682,6 +684,7 @@ h3 {
   padding-bottom: 1px
 }
 
+/* Desktop-only navigation rail and collapsed sidebar styles. */
 @media(min-width:841px) {
   #desk[data-sidebar=collapsed] {
     grid-template-columns: 72px minmax(0, 1fr)
@@ -792,6 +795,7 @@ h3 {
   display: none
 }
 
+/* Unauthenticated staff sign-in form. */
 #login-panel {
   max-width: 420px;
   margin: clamp(32px, 8vw, 90px) auto 20px;
@@ -1672,6 +1676,7 @@ h3 {
   font-size: 15px
 }
 
+/* Settings layout, bay controls and rate editor. */
 .settings-layout {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1849,6 +1854,7 @@ h3 {
   }
 }
 
+/* Tablet and phone: navigation drawer and one-column workspace layouts. */
 @media(max-width:840px) {
   #desk {
     grid-template-columns: minmax(0, 1fr);
@@ -1940,6 +1946,7 @@ h3 {
   }
 }
 
+/* Small phone adjustments for controls and cards. */
 @media(max-width:400px) {
   .topbar {
     padding-inline: 13px;
@@ -1990,12 +1997,14 @@ h3 {
   }
 }
 
+/* Very narrow phone layout adjustments. */
 @media(max-width:350px) {
   .topbar-brand .mark {
     display: none
   }
 }
 
+/* Disable nonessential staff animations for reduced-motion users. */
 @media(prefers-reduced-motion:reduce) {
   * {
     transition: none !important
@@ -2046,6 +2055,7 @@ body {
   border-color: var(--line)
 }
 
+/* Premium header search, notification badge and staff profile menu. */
 .header-tools {
   display: flex;
   align-items: center;
@@ -2359,6 +2369,7 @@ body {
   color: #087064
 }
 
+/* Overview panel grid and operational attention/capacity rows. */
 .dashboard-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
@@ -2499,6 +2510,7 @@ button.link-button:hover {
   margin-top: 14px
 }
 
+/* Booking list mode controls, quick filters and responsive data tables. */
 .list-heading {
   display: flex;
   justify-content: space-between;
@@ -2647,6 +2659,7 @@ button.link-button:hover {
   font-size: 11px
 }
 
+/* Schedule legend, shared timeline and current-time marker. */
 .calendar-legend {
   display: flex;
   flex-wrap: wrap;
@@ -2799,6 +2812,7 @@ button.link-button:hover {
   font-size: 15px
 }
 
+/* Estimated-value chart axes, bars and hover details. */
 .chart-body {
   display: flex;
   gap: 8px;
@@ -2851,6 +2865,7 @@ button.link-button:hover {
   color: #294c5c
 }
 
+/* Modal booking and customer detail drawer. */
 .detail-drawer {
   position: fixed;
   inset: 0 0 0 auto;
@@ -2923,6 +2938,7 @@ button.link-button:hover {
   width: 100%
 }
 
+/* Customer profile identity, metrics and recent booking rows. */
 .customer-profile {
   display: grid;
   gap: 16px
@@ -2964,6 +2980,7 @@ button.link-button:hover {
   border-radius: 12px
 }
 
+/* Expandable notification error details. */
 .error-details {
   background: #fff3ee;
   padding: 6px 10px;
@@ -2987,6 +3004,7 @@ button.link-button:hover {
   grid-template-columns: minmax(210px, .75fr) minmax(0, 1.75fr)
 }
 
+/* Searchable rate catalog and proposed rate editor. */
 .price-filters {
   display: grid;
   grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
@@ -3072,12 +3090,14 @@ button.link-button:hover {
   }
 }
 
+/* Compact desktop/tablet dashboard arrangement. */
 @media(max-width:1150px) {
   .breadcrumb {
     display: none
   }
 }
 
+/* Additional layout refinements at the 840px breakpoint. */
 @media(max-width:840px) {
   .topbar {
     gap: 10px;
@@ -3120,6 +3140,7 @@ button.link-button:hover {
   }
 }
 
+/* Phone dashboard overrides for tables, calendar and forms. */
 @media(max-width:560px) {
   .brand .mark {
     display: none
@@ -3180,6 +3201,7 @@ button.link-button:hover {
   }
 }
 
+/* Respect reduced-motion preferences for later component overrides. */
 @media(prefers-reduced-motion:reduce) {
   .loading-bar:after {
     animation: none;
@@ -3187,6 +3209,69 @@ button.link-button:hover {
   }
 }
 
+/* Vehicle-specific estimated booking value visualization. */
 .vehicle-revenue-panel {
   margin-top: 20px
+}
+
+/* Centralized business settings form and brand images. */
+.business-panel { margin-bottom: 20px; }
+.business-form { display: grid; gap: 16px; }
+.business-fields { display: grid; grid-template-columns: repeat(auto-fit,minmax(185px,1fr)); gap: 14px; }
+.business-fields input { display: block; width: 100%; margin-top: 5px; }
+.business-fields input[type=color] { height: 42px; padding: 3px; }
+.business-days { display: flex; flex-wrap: wrap; gap: 12px; border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+.business-days label { display: flex; align-items: center; gap: 4px; }
+.business-form > button { justify-self: start; }
+.profile-logo { width: 38px; height: 38px; object-fit: contain; }
+.payment-link-field { width: 100%; min-width: 0; }
+.verified-payments-panel { margin-top: 20px; }
+.verified-payments-panel #payment-daily, .verified-payments-panel #payment-ledger { max-width: 100%; overflow-x: auto; }
+
+/* Manual completion contact: shared card and history panel with clear primary and secondary actions. */
+.status-badge[data-state=awaiting_contact] { color: #855407; background: #fff1d4; }
+.status-badge[data-state=notified] { color: #247044; background: #e0f2e6; }
+.status-badge[data-state=legacy_accepted] { color: #536c7a; background: #e9eef2; }
+
+.completion-panel {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #f8fbfc;
+}
+.booking-controls > .completion-panel { margin-top: 16px; }
+.completion-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.completion-panel p { margin: 0; font-size: 13px; overflow-wrap: anywhere; }
+.completion-history { color: #246748; }
+.completion-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.completion-actions > * { min-height: 40px; font-size: 13px; white-space: normal; text-align: center; }
+.contact-action { display: inline-flex; align-items: center; justify-content: center; border: 1px solid transparent; border-radius: 9px; padding: 9px 13px; font-weight: 650; text-decoration: none; line-height: 1.4; }
+.contact-whatsapp { background: #127545; color: #fff; }
+.contact-whatsapp:hover { background: #0d5935; color: #fff; }
+.contact-secondary { background: #fff; border-color: #bfd0d7; color: var(--ink); }
+.contact-secondary:hover { background: #edf5f7; color: var(--ink); }
+.completion-preview { min-width: 0; border-radius: 8px; border: 1px solid #d5e5dd; background: #f0f8f3; padding: 10px 12px; }
+.completion-preview summary { cursor: pointer; color: #246748; font-size: 13px; font-weight: 650; }
+.completion-message-preview { display: block; resize: vertical; width: 100%; min-height: 90px; margin-top: 8px; padding: 10px; color: var(--ink); border-radius: 8px; border: 1px solid #c4d9cc; background: #fff; font: inherit; font-size: 13px; }
+.completion-instruction { color: var(--muted); }
+.completion-confirm { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
+.completion-method-label { flex: 1 1 190px; }
+.completion-method { display: block; width: 100%; margin-top: 5px; }
+.completion-feedback:empty { display: none; }
+.completion-feedback { color: var(--teal-dark); font-weight: 600; }
+.manual-notification-row { grid-template-columns: minmax(155px, .65fr) minmax(0, 1.65fr); align-items: start; }
+.manual-notification-row .notification-person { gap: 8px; }
+#notification-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+/* Phone and compact dashboard layouts: leave each action reachable without horizontal scrolling. */
+@media (max-width: 840px) {
+  .manual-notification-row { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  #notification-summary { grid-template-columns: 1fr; }
+  .completion-panel { padding: 12px; }
+  .completion-actions > *, .completion-confirm > * { flex: 1 1 100%; width: 100%; }
 }

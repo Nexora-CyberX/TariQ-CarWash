@@ -18,6 +18,10 @@ dist/
 build/
 coverage/
 
+# Private PostgreSQL backups; never serve these from public/ or commit them.
+backups/
+*.dump
+
 # Operating system files
 .DS_Store
 Thumbs.db

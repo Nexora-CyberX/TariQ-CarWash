@@ -1,3 +1,11 @@
+/**
+ * @file Normalize Kenyan phone prefixes for staff search.
+ */
+/**
+ * Normalize supported full or partial Kenyan mobile numbers; return null for non-phone search text.
+ * @param {unknown} value - Candidate phone search input.
+ * @returns {string|null}
+ */
 function normalizePhoneSearch(value) {
   if (typeof value !== 'string') return null;
   if (!/^[+\d\s().-]+$/.test(value)) return null;

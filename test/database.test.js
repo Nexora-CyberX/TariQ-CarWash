@@ -1,32 +1,23 @@
+/**
+ * @file Opt-in isolated PostgreSQL integration tests with temporary tables and manual completion-contact recording.
+ */
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { randomUUID } = require('node:crypto');
 
+/**
+ * Regression scenario: HTTP booking workflow in an isolated PostgreSQL session.
+ * @param {import("node:test").TestContext} t - Test context for setup and cleanup.
+ * @returns {Promise<void>}
+ */
 test('HTTP booking workflow in an isolated PostgreSQL session', {
   skip: process.env.npm_lifecycle_event !== 'test:db' && !process.env.RUN_DB_TESTS
 }, async t => {
-  const apiEnvNames = ['WHATSAPP_ACCESS_TOKEN', 'WHATSAPP_PHONE_NUMBER_ID',
-    'WHATSAPP_GRAPH_API_VERSION', 'WHATSAPP_COMPLETION_TEMPLATE', 'WHATSAPP_COMPLETION_LANGUAGE'];
-  const previousApiEnv = Object.fromEntries(apiEnvNames.map(name => [name, process.env[name]]));
+  // Reject unexpected external requests: the completion workflow must never contact a provider.
   const originalFetch = globalThis.fetch;
-  for (const [name, value] of Object.entries({
-    WHATSAPP_ACCESS_TOKEN: 'test-token',
-    WHATSAPP_PHONE_NUMBER_ID: '123456789',
-    WHATSAPP_GRAPH_API_VERSION: 'v23.0',
-    WHATSAPP_COMPLETION_TEMPLATE: 'tariq_booking_completed',
-    WHATSAPP_COMPLETION_LANGUAGE: 'en'
-  })) process.env[name] = value;
-  const sentMessages = [];
-  let rejectNextWhatsAppMessage = true;
+  let outboundRequests = 0;
   globalThis.fetch = async (url, options) => {
-    if (String(url).startsWith('https://graph.facebook.com/')) {
-      sentMessages.push({ url, options });
-      if (rejectNextWhatsAppMessage) {
-        rejectNextWhatsAppMessage = false;
-        return { ok: false, status: 503 };
-      }
-      return { ok: true, json: async () => ({ messages: [{ id: 'wamid.test' }] }) };
-    }
+    if (!String(url).startsWith('http://127.0.0.1:')) { outboundRequests++; throw Error('Unexpected outbound request'); }
     return originalFetch(url, options);
   };
   process.env.ADMIN_PASSWORD = randomUUID();
@@ -39,10 +30,6 @@ test('HTTP booking workflow in an isolated PostgreSQL session', {
     client.release(true);
     await pool.end();
     globalThis.fetch = originalFetch;
-    for (const [name, value] of Object.entries(previousApiEnv)) {
-      if (value === undefined) delete process.env[name];
-      else process.env[name] = value;
-    }
   });
   await client.query('CREATE TEMP TABLE booking_requests (LIKE public.booking_requests INCLUDING ALL)');
   await client.query(`ALTER TABLE pg_temp.booking_requests
@@ -50,11 +37,15 @@ test('HTTP booking workflow in an isolated PostgreSQL session', {
     ADD COLUMN IF NOT EXISTS whatsapp_completion_notification_status text NOT NULL DEFAULT 'not_sent',
     ADD COLUMN IF NOT EXISTS whatsapp_completion_notification_error text,
     ADD COLUMN IF NOT EXISTS whatsapp_completion_message_id text,
-    ADD COLUMN IF NOT EXISTS whatsapp_completion_notified_at timestamptz`);
-  for (const table of ['staff', 'staff_sessions', 'rates', 'bays']) {
+    ADD COLUMN IF NOT EXISTS whatsapp_completion_notified_at timestamptz,
+    ADD COLUMN IF NOT EXISTS completion_notified_at timestamptz,
+    ADD COLUMN IF NOT EXISTS completion_notified_by text,
+    ADD COLUMN IF NOT EXISTS completion_notification_method text`);
+  for (const table of ['staff', 'staff_sessions', 'rates', 'bays', 'business_profile', 'payment_attempts']) {
     await client.query('CREATE TEMP TABLE ' + table + ' (LIKE public.' + table + ' INCLUDING ALL)');
   }
   pool.query = client.query.bind(client);
+  await client.query('INSERT INTO pg_temp.business_profile(id,profile) VALUES(1,$1::jsonb)', [JSON.stringify(require('../public/js/business-profile').defaults)]);
   await require('../src/rates').seed();
   await require('../src/accounts').add('tester', process.env.ADMIN_PASSWORD);
   const url = 'http://127.0.0.1:' + server.address().port + '/api';
@@ -64,8 +55,13 @@ test('HTTP booking workflow in an isolated PostgreSQL session', {
   const data = {
     name: 'Test Customer', phone: '0712345678', vehicleId: 'saloon',
     packageId: 'quick', serviceIds: ['engine'], date: '2099-01-05', total: 1,
-    whatsappUpdatesOptIn: true
+    whatsappUpdatesOptIn: true, paymentPreference: 'deposit'
   };
+  /**
+   * Send a booking fixture using the shared idempotency key.
+   * @param {Object|string} body - Request payload.
+   * @returns {Promise<Response>}
+   */
   const post = body => fetch(url + '/bookings', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'Idempotency-Key': key }, body: JSON.stringify(body)
@@ -78,9 +74,16 @@ test('HTTP booking workflow in an isolated PostgreSQL session', {
   assert.equal(a.booking.estimatedTotal, 950);
   assert.equal((await post({ ...data, name: 'Different' })).status, 409);
   assert.equal((await post({ ...data, whatsappUpdatesOptIn: false })).status, 409);
+  // Changing deposit/full preference must never silently reuse the original booking.
+  assert.equal((await post({ ...data, paymentPreference: 'full' })).status, 409);
   assert.deepEqual((await client.query('SELECT status FROM pg_temp.booking_requests')).rows, [{ status: 'pending' }]);
   const admin = url + '/admin';
   const headers = { 'Content-Type': 'application/json', 'X-Staff': '1' };
+  /**
+   * Send a staff login using fixture credentials.
+   * @param {string} password - Staff password.
+   * @returns {Promise<Response>}
+   */
   const login = password => fetch(admin + '/login', { headers, method: 'POST', body: JSON.stringify({ username: 'tester', password }) });
   assert.equal((await fetch(admin + '/bookings')).status, 401);
   assert.equal((await fetch(admin + '/statistics')).status, 401);
@@ -91,6 +94,10 @@ test('HTTP booking workflow in an isolated PostgreSQL session', {
   const auth = await login(process.env.ADMIN_PASSWORD);
   assert.equal(auth.status, 204);
   headers.Cookie = auth.headers.get('set-cookie').split(';')[0];
+  /**
+   * Read authenticated navigation counts.
+   * @returns {Promise<Object>}
+   */
   const navCounts = async () => {
     const response = await fetch(admin + '/navigation-counts', { headers });
     assert.equal(response.status, 200);
@@ -99,6 +106,13 @@ test('HTTP booking workflow in an isolated PostgreSQL session', {
   assert.deepEqual(await navCounts(), { pendingBookings: 1, whatsappAttention: 0 });
   const list = await (await fetch(admin + '/bookings?status=pending&q=test&date=2099-01-05', { headers })).json();
   assert.equal(list.bookings.length, 1);
+  /**
+   * Send an authenticated staff JSON request.
+   * @param {string} path - Endpoint path.
+   * @param {Object|string} body - Request payload.
+   * @param {string} [method] - HTTP request method.
+   * @returns {Promise<Response>}
+   */
   const send = (path, body, method = 'POST') => fetch(admin + path, { headers, method, body: JSON.stringify(body) });
   assert.equal((await send('/bays', { id: 1 })).status, 204);
   assert.equal((await send('/rates', { item: 'engine', vehicle: 'saloon', previous: 500, amount: 600 }, 'PATCH')).status, 204);
@@ -108,6 +122,12 @@ test('HTTP booking workflow in an isolated PostgreSQL session', {
     headers: { 'Content-Type': 'application/json', 'Idempotency-Key': randomUUID() }, body: JSON.stringify(data)
   })).json();
   assert.equal(other.booking.estimatedTotal, 1050);
+  /**
+   * Update the fixture booking status using its previous state.
+   * @param {string|number} previous - Previous state or value.
+   * @param {string} status - Allowed booking or notification status.
+   * @returns {Promise<Response>}
+   */
   const patch = (previous, status) => fetch(admin + '/bookings/' + a.bookingId + '/status', {
     headers, method: 'PATCH', body: JSON.stringify({ previous, status, bay: 1, starts: '09:00', ends: '10:00' })
   });
@@ -119,33 +139,33 @@ test('HTTP booking workflow in an isolated PostgreSQL session', {
   assert.equal((await send(path, { ...slot, starts: '10:00' }, 'PATCH')).status, 200);
   assert.equal((await patch('pending', 'cancelled')).status, 409);
   assert.equal((await patch('confirmed', 'in_progress')).status, 200);
+  // Old failed provider records move into the manual queue without being overwritten.
+  await client.query("UPDATE pg_temp.booking_requests SET whatsapp_completion_notification_status='failed',whatsapp_completion_notification_error='legacy failure' WHERE id=$1", [a.bookingId]);
   const completed = await patch('in_progress', 'completed');
   assert.equal(completed.status, 200);
-  const completionResult = await completed.json();
-  assert.equal(completionResult.notification, 'failed');
-  assert.match(completionResult.notificationError, /HTTP 503/);
-  assert.equal(sentMessages.length, 1);
-  const failures = await (await fetch(admin + '/notifications?status=failed', { headers })).json();
-  assert.equal(failures.byStatus.failed, 1);
-  assert.equal(failures.notifications[0].id, a.bookingId);
-  assert.equal(failures.notifications[0].retryable, true);
+  assert.equal((await completed.json()).notification, 'awaiting_contact');
+  assert.equal(outboundRequests, 0);
   const attention = await (await fetch(admin + '/notifications?status=attention', { headers })).json();
-  assert.ok(attention.notifications.some(n => n.id === a.bookingId));
+  assert.equal(attention.byStatus.awaiting_contact, 1);
+  assert.ok(attention.notifications.some(n => n.id === a.bookingId && n.whatsapp_updates_opt_in));
   assert.deepEqual(await navCounts(), { pendingBookings: 0, whatsappAttention: 1 });
-  const retried = await send('/bookings/' + a.bookingId + '/notify-completed', {});
-  assert.equal(retried.status, 200);
-  assert.equal((await retried.json()).notification, 'accepted');
-  assert.equal(sentMessages.length, 2);
-  const repeatedCompletion = await patch('completed', 'completed');
-  assert.equal((await repeatedCompletion.json()).notification, 'accepted');
-  assert.equal(sentMessages.length, 2);
-  assert.deepEqual((await client.query(`SELECT whatsapp_updates_opt_in,
-    whatsapp_completion_notification_status,whatsapp_completion_message_id
-    FROM pg_temp.booking_requests WHERE id=$1`, [a.bookingId])).rows, [{
-    whatsapp_updates_opt_in: true,
-    whatsapp_completion_notification_status: 'accepted',
-    whatsapp_completion_message_id: 'wamid.test'
-  }]);
+  assert.equal((await send('/bookings/' + a.bookingId + '/notify-completed', {})).status, 404);
+  const markPath = '/bookings/' + a.bookingId + '/mark-notified';
+  assert.equal((await send(markPath, { method: 'invalid' })).status, 400);
+  assert.equal((await send('/bookings/' + other.bookingId + '/mark-notified', { method: 'call' })).status, 409);
+  assert.equal((await fetch(admin + markPath, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Staff': '1' }, body: JSON.stringify({ method: 'whatsapp' }) })).status, 401);
+  const confirmations = await Promise.all([send(markPath, { method: 'whatsapp' }), send(markPath, { method: 'whatsapp' })]);
+  assert.ok(confirmations.every(r => r.status === 200));
+  const [record, repeated] = await Promise.all(confirmations.map(r => r.json()));
+  assert.equal(record.notification, 'notified');
+  assert.equal(record.completion_notified_by, 'tester');
+  assert.equal(record.completion_notification_method, 'whatsapp');
+  assert.equal(record.completion_notified_at, repeated.completion_notified_at);
+  assert.equal((await send(markPath, { method: 'call' })).status, 409);
+  assert.equal((await (await patch('completed', 'completed')).json()).notification, 'notified');
+  const stored = (await client.query('SELECT whatsapp_completion_notification_status,whatsapp_completion_notification_error FROM pg_temp.booking_requests WHERE id=$1', [a.bookingId])).rows[0];
+  assert.equal(stored.whatsapp_completion_notification_status, 'failed');
+  assert.equal(stored.whatsapp_completion_notification_error, 'legacy failure');
   const noConsentKey = randomUUID();
   const noConsentResponse = await fetch(url + '/bookings', {
     method: 'POST',
@@ -157,13 +177,19 @@ test('HTTP booking workflow in an isolated PostgreSQL session', {
     headers, method: 'PATCH',
     body: JSON.stringify({ previous: 'pending', status: 'completed', bay: 1, starts: '09:00', ends: '10:00' })
   });
-  assert.equal((await noConsentCompletion.json()).notification, 'not_opted_in');
-  assert.equal(sentMessages.length, 2);
+  assert.equal((await noConsentCompletion.json()).notification, 'awaiting_contact');
+  assert.equal((await send('/bookings/' + noConsentBooking.bookingId + '/mark-notified', { method: 'whatsapp' })).status, 409);
+  assert.equal((await send('/bookings/' + noConsentBooking.bookingId + '/mark-notified', { method: 'call' })).status, 200);
   const statistics = await (await fetch(admin + '/statistics', { headers })).json();
   assert.equal(statistics.totalBookings, 3);
   assert.deepEqual(statistics.byStatus, {
     pending: 0, contacted: 0, confirmed: 1, in_progress: 0, completed: 2, cancelled: 0
   });
+  /**
+   * Fetch and parse an authenticated admin API response.
+   * @param {string} route - API route.
+   * @returns {Promise<Object>}
+   */
   const getAdmin = async route => {
     const response = await fetch(admin + route, { headers });
     assert.equal(response.status, 200, route);
@@ -187,10 +213,10 @@ test('HTTP booking workflow in an isolated PostgreSQL session', {
   assert.equal(exact.bookings[0].id, a.bookingId);
   assert.equal((await getAdmin('/bookings?customerPhone=254712345679')).bookings.length, 0);
   const notifications = await getAdmin('/notifications');
-  assert.equal(notifications.byStatus.accepted, 1);
-  assert.equal(notifications.byStatus.failed, 0);
-  assert.equal(notifications.notifications.length, 1, 'Customers without opt-in are excluded');
-  assert.equal(notifications.notifications[0].retryable, false);
+  assert.equal(notifications.byStatus.notified, 2);
+  assert.equal(notifications.byStatus.awaiting_contact, 0);
+  assert.equal(notifications.notifications.length, 2, 'Completed customers without WhatsApp opt-in can be contacted by phone');
+  assert.equal((await getAdmin('/notifications?status=notified')).notifications.length, 2);
   assert.deepEqual(await navCounts(), { pendingBookings: 0, whatsappAttention: 0 });
   await client.query("UPDATE pg_temp.booking_requests SET requested_date=(now() AT TIME ZONE 'Africa/Nairobi')::date WHERE id=$1", [a.bookingId]);
   const analytics = await getAdmin('/analytics?days=7');
@@ -212,6 +238,11 @@ test('HTTP booking workflow in an isolated PostgreSQL session', {
   }
   // A motorcycle shares the same bay, but must use only motorcycle services.
   const bikeData = { ...data, vehicleId: 'motorcycle', packageId: 'bike_full', serviceIds: [], whatsappUpdatesOptIn: false };
+  /**
+   * Submit a motorcycle fixture with a new request key.
+   * @param {Object|string} body - Request payload.
+   * @returns {Promise<Response>}
+   */
   const bikePost = body => fetch(url + '/bookings', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Idempotency-Key': randomUUID() }, body: JSON.stringify(body) });
   assert.equal((await bikePost({ ...bikeData, packageId: 'quick' })).status, 400);
   assert.equal((await bikePost({ ...bikeData, serviceIds: ['vacuum'] })).status, 400);
@@ -236,7 +267,14 @@ test('HTTP booking workflow in an isolated PostgreSQL session', {
   const bikeAnalytics = await getAdmin('/analytics?days=7');
   assert.deepEqual(bikeAnalytics.byVehicle.find(v => v.vehicleId === 'motorcycle'), { vehicleId: 'motorcycle', completedCount: 1, completedValue: 850, openValue: 0 });
   assert.ok(bikeAnalytics.popularItems.some(i => i.item === 'bike_full'));
-  assert.equal(sentMessages.length, 2, 'Motorcycle without opt-in does not send a notification');
+  assert.equal((await getAdmin('/notifications?status=attention')).notifications[0].id, bike.bookingId);
+  // Simulate an older accepted API record: it remains distinct from staff-confirmed contact.
+  await client.query("UPDATE pg_temp.booking_requests SET whatsapp_completion_notification_status='accepted',whatsapp_completion_notified_at=now() WHERE id=$1", [bike.bookingId]);
+  const legacy = await getAdmin('/notifications?status=legacy_accepted');
+  assert.equal(legacy.notifications[0].id, bike.bookingId);
+  assert.equal(legacy.notifications[0].completion_notified_at, null);
+  assert.equal((await getAdmin('/notifications?status=attention')).notifications.length, 0);
+  assert.equal(outboundRequests, 0, 'No automatic provider request is made');
   assert.equal((await fetch(admin + '/logout', { headers, method: 'POST', body: '{}' })).status, 204);
   assert.equal((await fetch(admin + '/bookings', { headers })).status, 401);
   await assert.rejects(client.query("UPDATE pg_temp.booking_requests SET status='invalid'"), { code: '23514' });

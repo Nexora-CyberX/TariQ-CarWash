@@ -1,3 +1,6 @@
+/**
+ * @file Authoritative vehicle/service/package catalog and booking validation. Stable IDs are persisted in the database.
+ */
 const VEHICLES = {
   saloon: 'Saloon / hatchback',
   suv: 'SUV / pickup',
@@ -5,6 +8,7 @@ const VEHICLES = {
   motorcycle: 'Motorcycle / Sport Bike',
 };
 
+// Default KES rates and service eligibility; absent rates mean unsupported.
 const SERVICES = {
   body: { name: 'Body Wash', prices: { saloon: 300, suv: 400, van: 500 } },
   engine: { name: 'Engine Wash', prices: { saloon: 500, suv: 600, van: 800 } },
@@ -20,6 +24,7 @@ const SERVICES = {
   bike_seat: { name: 'Motorcycle Seat Cleaning', prices: { motorcycle: 150 } },
 };
 
+// Package membership and default discounts used to seed missing database rates.
 const PACKAGES = {
   quick: { name: 'Quick Clean', includes: ['body', 'vacuum'], discount: 0.1 },
   full: { name: 'Full Clean', includes: ['body', 'vacuum', 'engine', 'carpet'], discount: 0.15 },
@@ -34,6 +39,11 @@ const PACKAGES = {
   bike_showroom: { name: 'Showroom Bike Finish', includes: ['bike_body', 'bike_rims', 'bike_engine', 'bike_chain', 'bike_polish', 'bike_seat'], discount: 0.18 },
 };
 
+/**
+ * Format the reference instant as the Nairobi calendar date.
+ * @param {Date} now - Reference instant.
+ * @returns {string}
+ */
 function getBusinessDate(now) {
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Africa/Nairobi',
@@ -41,16 +51,31 @@ function getBusinessDate(now) {
     month: '2-digit',
     day: '2-digit',
   }).formatToParts(now);
+  /**
+   * Read one part of the formatted business calendar date.
+   * @param {string} type - Formatted component name.
+   * @returns {string}
+   */
   const partValue = (type) => parts.find((part) => part.type === type).value;
   return partValue('year') + '-' + partValue('month') + '-' + partValue('day');
 }
 
+/**
+ * Create a validation error with HTTP status 400.
+ * @param {string} message - Customer-safe validation message.
+ * @returns {Error}
+ */
 function invalid(message) {
   const error = new Error(message);
   error.status = 400;
   return error;
 }
 
+/**
+ * Normalize a Kenyan mobile number to international digits or return null.
+ * @param {string} value - Kenyan mobile number supplied by the customer.
+ * @returns {string|null}
+ */
 function normalizePhone(value) {
   const compact = value.trim().replace(/[\s()-]/g, '');
   if (/^0[17]\d{8}$/.test(compact)) return '254' + compact.slice(1);
@@ -58,6 +83,13 @@ function normalizePhone(value) {
   return null;
 }
 
+/**
+ * Apply the package discount and round to the nearest KES 50 with a minimum of KES 50.
+ * @param {Object} pkg - Package definition.
+ * @param {string} vehicleId - Vehicle category identifier.
+ * @param {Object} SERVICES - Service definitions indexed by identifier.
+ * @returns {number}
+ */
 function packagePrice(pkg, vehicleId, SERVICES) {
   const fullPrice = pkg.includes.reduce(
     (sum, id) => sum + SERVICES[id].prices[vehicleId],
@@ -66,6 +98,12 @@ function packagePrice(pkg, vehicleId, SERVICES) {
   return Math.max(1, Math.round((fullPrice * (1 - pkg.discount)) / 50)) * 50;
 }
 
+/**
+ * Find an eligible package with exactly the selected service identifiers.
+ * @param {string[]} serviceIds - Selected service identifiers.
+ * @param {Object} PACKAGES - Compatible packages indexed by identifier.
+ * @returns {Array|null}
+ */
 function findMatchingPackage(serviceIds, PACKAGES) {
   if (serviceIds.length === 0) return null;
   const selected = new Set(serviceIds);
@@ -74,7 +112,16 @@ function findMatchingPackage(serviceIds, PACKAGES) {
   ) || null;
 }
 
+/**
+ * Validate customer, vehicle, package, services, timing and consent; compute authoritative total including automatic exact package matching.
+ * @param {Object|string} body - Request payload.
+ * @param {Date} [now] - Reference instant; defaults to the current time.
+ * @param {Object} [pricing] - Current server pricing catalog.
+ * @returns {Object}
+ * @throws {Error} HTTP 400 validation error for invalid input.
+ */
 function createBooking(body, now = new Date(), pricing = catalog) {
+  const business = pricing.business || require('../public/js/business-profile').defaults;
   const SERVICES = Object.fromEntries(pricing.services.map(x => [x.id, x]));
   now = new Date(now);
   const today = getBusinessDate(now);
@@ -95,6 +142,11 @@ function createBooking(body, now = new Date(), pricing = catalog) {
     throw invalid('Choose a valid vehicle type.');
   }
   // Only positive, explicitly configured rates can be booked for this vehicle.
+  /**
+   * Check that the chosen vehicle has a positive integer price for the service.
+   * @param {string} id - Stable identifier or HTML element ID.
+   * @returns {boolean}
+   */
   const available = id => Object.hasOwn(SERVICES, id) && Number.isSafeInteger(SERVICES[id].prices[vehicleId]) && SERVICES[id].prices[vehicleId] > 0;
   const PACKAGES = Object.fromEntries(pricing.packages.filter(p => p.includes.every(available)).map(x => [x.id, x]));
 
@@ -141,8 +193,8 @@ function createBooking(body, now = new Date(), pricing = catalog) {
     throw invalid('Choose a valid booking date.');
   }
   if (date < today) throw invalid('Choose today or a later date.');
-  if (new Date(date + 'T00:00:00.000Z').getUTCDay() === 0) {
-    throw invalid('Bookings are not available on Sundays.');
+  if (!business.days.includes(parsedDate.getUTCDay())) {
+    throw invalid(new Date(date + 'T00:00:00Z').getUTCDay() === 0 ? 'Bookings are not available on Sundays.' : 'Bookings are not available on this closed day.');
   }
 
   const time = body.time === undefined || body.time === null || body.time === ''
@@ -150,15 +202,15 @@ function createBooking(body, now = new Date(), pricing = catalog) {
     : body.time;
   if (time !== null && (
     typeof time !== 'string' ||
-    !/^(?:(?:0[7-9]|1[0-6]):[0-5]\d|17:00)$/.test(time)
+    !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time) || time < business.open || time > business.close
   )) {
-    throw invalid('Choose a time between 07:00 and 17:00.');
+    throw invalid('Choose a time between ' + business.open + ' and ' + business.close + '.');
   }
 
   const currentTime = now.toLocaleTimeString('en-GB', {
     timeZone: 'Africa/Nairobi', hour: '2-digit', minute: '2-digit'
   });
-  if (date === today && (time || '17:00') < currentTime) {
+  if (date === today && (time || business.close) < currentTime) {
     throw invalid('Choose a later time or another day in Kenya.');
   }
 
@@ -196,6 +248,7 @@ function createBooking(body, now = new Date(), pricing = catalog) {
   };
 }
 
+// Serialize stable IDs and default catalog definitions for rate seeding and API consumption.
 const catalog = {
   vehicles: Object.entries(VEHICLES).map(([id, label]) => ({ id, label })),
   services: Object.entries(SERVICES).map(([id, service]) => ({ id, ...service })),

@@ -1,7 +1,15 @@
+/**
+ * @file Verify development and production defaults using actual Helmet middleware.
+ */
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const securityHeaders = require('../src/security');
 
+/**
+ * Run security middleware against a mock HTTP response and collect its headers.
+ * @param {string} environment - Express environment name.
+ * @returns {Map}
+ */
 function getHeaders(environment) {
   const headers = new Map();
   let completed = false;
@@ -14,6 +22,10 @@ function getHeaders(environment) {
   return headers;
 }
 
+/**
+ * Regression scenario: development accepts HTTP assets on the LAN while keeping the other Helmet protections.
+ * @returns {void}
+ */
 test('development accepts HTTP assets on the LAN while keeping the other Helmet protections', () => {
   const dev = getHeaders('development');
   const production = getHeaders('production');
