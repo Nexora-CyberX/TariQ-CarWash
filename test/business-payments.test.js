@@ -42,9 +42,15 @@ test('Daraja request uses Nairobi timestamp, server-selected amount and authenti
   const c=mpesa.configuration();assert.equal(c.mode,'sandbox');
   await mpesa.initiate(c,{amount:750,phone:'254712345678',reference:'B123',callback:'https://example.test/api/payments/callback/fake'});
   const stk=JSON.parse(requests[1].options.body);assert.equal(stk.Amount,750);assert.equal(stk.PhoneNumber,'254712345678');assert.equal(stk.BusinessShortCode,'174379');assert.equal(requests[1].options.headers.Authorization,'Bearer fake-oauth');
+  assert.ok(stk.TransactionDesc.length<=13);
   await mpesa.queryCheckout(c,'checkout-1');assert.equal(JSON.parse(requests[3].options.body).CheckoutRequestID,'checkout-1');
   assert.ok(requests.every(r=>r.url.startsWith('https://sandbox.safaricom.co.ke/')));
+  delete process.env.PUBLIC_BASE_URL;
+  await mpesa.checkSandboxAuthentication();
+  assert.equal(requests.length,5);
+  assert.ok(requests[4].url.includes('/oauth/'));
   process.env.MPESA_ENV='live';assert.throws(()=>mpesa.configuration(),/disabled/);
+  await assert.rejects(()=>mpesa.checkSandboxAuthentication(),/sandbox/);
 });
 
 test('verification records success only when the provider returns matching checkout and merchant IDs',async t=>{

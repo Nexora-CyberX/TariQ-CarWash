@@ -15,7 +15,8 @@
     "test:db": "node --test test/database.test.js",
     "staff:add": "node src/accounts.js",
     "backup:db": "node src/db/backup.js backup",
-    "restore:db": "node src/db/backup.js restore"
+    "restore:db": "node src/db/backup.js restore",
+    "mpesa:check": "node src/mpesa-check.js"
   },
   "repository": {
     "type": "git",
