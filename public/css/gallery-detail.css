@@ -1,7 +1,617 @@
-.gallery-main{padding-block:32px 65px}.breadcrumbs{display:flex;align-items:center;flex-wrap:wrap;gap:8px;color:var(--muted);font-size:13px;margin-bottom:22px}.breadcrumbs a:hover{color:var(--red-dark);text-decoration:underline}.breadcrumbs [aria-current]{font-weight:650;color:var(--text)}.gallery-title{display:flex;justify-content:space-between;align-items:flex-end;gap:15px;margin-bottom:25px}.gallery-title h1{font-size:clamp(36px,5vw,62px);font-weight:800;line-height:1.1;letter-spacing:-.05em}.gallery-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(265px,335px);align-items:start;gap:22px}.gallery-panel,.gallery-info{border:1px solid var(--border);border-radius:16px;background:#fff;box-shadow:var(--shadow);min-width:0;padding:22px}.gallery-panel-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:17px}.gallery-panel-heading h2,.gallery-info h2{font-size:23px;line-height:1.3;letter-spacing:-.5px;font-weight:750}.gallery-panel-heading p{font-size:12px;margin-top:5px}.view-switch{display:flex;gap:3px;padding:3px;border:1px solid var(--border);border-radius:8px;background:#f5f6f7;flex-shrink:0}.view-switch button{background:transparent;color:var(--muted);font-size:12px;font-weight:650;border:1px solid transparent;padding:8px;border-radius:6px;min-height:34px;white-space:nowrap}.view-switch button[aria-pressed=true]{border-color:#dce0e4;background:#fff;color:var(--charcoal);box-shadow:0 1px 4px #25293612}.compare-frame{--comparison:50%;--ratio:1.333;position:relative;aspect-ratio:var(--ratio);width:100%;max-height:660px;max-width:calc(660px * var(--ratio));margin:0 auto;background:#e2e4e6;border-radius:11px;overflow:hidden;isolation:isolate}.comparison-layer{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;user-select:none;pointer-events:none}.before-layer{clip-path:inset(0 calc(100% - var(--comparison)) 0 0)}.compare-label{position:absolute;top:14px;padding:7px 12px;z-index:2;color:white;background:#17191de0;font-size:12px;font-weight:750;border-radius:6px;pointer-events:none}.before-label{left:14px}.after-label{right:14px}.compare-divider{position:absolute;top:0;bottom:0;left:var(--comparison);width:3px;background:white;transform:translateX(-50%);z-index:3;pointer-events:none;box-shadow:0 0 6px #0005}.compare-divider span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);height:42px;width:42px;border-radius:50%;display:grid;place-items:center;background:white;color:var(--charcoal);font-size:23px;box-shadow:0 2px 13px #0004}.compare-frame input[type=range]{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;z-index:4;touch-action:pan-y;appearance:none;-webkit-appearance:none;background:transparent}.compare-frame input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:1px;height:100%}.compare-frame:focus-within{outline:3px solid var(--red);outline-offset:4px}.comparison-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.comparison-panel{border:1px solid var(--border);border-radius:10px;overflow:hidden;background:#f7f8f9}.photo-button{position:relative;padding:0;display:block;width:100%;background:#eee;border:0;cursor:zoom-in}.comparison-image{aspect-ratio:var(--ratio,1);width:100%;object-fit:contain}.photo-enlarge{position:absolute;right:9px;bottom:9px;background:#17191dd9;color:white;border-radius:7px;padding:6px 9px}.comparison-panel figcaption{padding:11px 14px;font-size:13px;font-weight:700}.gallery-tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}.gallery-tools .btn{min-height:39px;padding:9px 14px;font-size:12px}.gallery-info{position:sticky;top:100px}.gallery-info .section-kicker{font-size:11px}.service-description{font-size:14px;color:var(--muted);line-height:1.7;margin:12px 0 20px}.gallery-price{display:flex;flex-direction:column;background:#f7f8f9;border:1px solid var(--border);border-radius:10px;padding:14px;margin:0 0 17px;gap:3px}.gallery-price span{color:var(--muted);font-size:12px}.gallery-price strong{font-size:26px;font-weight:800;letter-spacing:-.7px}.gallery-contact{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--border);padding-top:15px;font-size:13px}.gallery-contact a{color:var(--red-dark);font-weight:650}.gallery-contact a:hover{text-decoration:underline}.other-services{margin-top:55px}.other-services .section-heading{align-items:center;margin-bottom:20px}.other-services .section-heading h2{font-size:35px}#related-services{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.related-link{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--border);background:white;border-radius:10px;padding:15px 16px;font-size:14px;font-weight:700}.related-link span{color:var(--red-dark)}.related-link:hover{background:#fff5f5;border-color:#e4abaf}
-.photo-dialog{width:min(100vw - 28px,1050px);max-height:95dvh;max-width:none;background:#17191d;color:#fff;border:0;border-radius:14px;padding:0;overflow:auto}.photo-dialog::backdrop{background:#101115d9}.photo-dialog-header{padding:14px 19px;display:flex;align-items:center;justify-content:space-between;gap:12px}.photo-dialog-header h2{font-size:17px}.photo-dialog-header .btn{min-height:36px;padding:7px 11px;font-size:12px}.photo-full{display:grid;place-items:center;background:#101115;min-height:100px}.photo-full img{width:auto;max-width:100%;max-height:calc(95dvh - 145px);height:auto;object-fit:contain}.photo-dialog-actions{display:flex;justify-content:center;gap:9px;padding:12px}.photo-dialog-actions .btn{min-height:36px;font-size:13px}.photo-dialog-actions .btn[aria-pressed=true]{background:#fff;color:#191a1d}
-@media(max-width:1000px){.gallery-panel,.gallery-info{padding:17px}.gallery-layout{grid-template-columns:minmax(0,1fr) 280px;gap:15px}.gallery-panel-heading{flex-direction:column}.gallery-info{top:90px}}
-@media(max-width:840px){.gallery-main{padding-top:25px}.gallery-layout{grid-template-columns:1fr}.gallery-info{position:static}.gallery-panel-heading{flex-direction:row}.gallery-title h1{font-size:43px}#related-services{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.gallery-title{display:block;margin-bottom:17px}.gallery-title h1{font-size:36px;margin-bottom:13px}.gallery-title .btn{min-height:37px;padding:8px 12px;font-size:12px}.gallery-main{padding-block:20px 40px}.gallery-panel,.gallery-info{padding:13px}.gallery-panel-heading{flex-direction:column;gap:8px}.gallery-panel-heading h2,.gallery-info h2{font-size:21px}.comparison-grid{gap:7px}.comparison-panel figcaption{padding:8px;font-size:11px}.compare-label{top:9px;font-size:10px;padding:5px 8px}.before-label{left:9px}.after-label{right:9px}.compare-divider span{width:34px;height:34px;font-size:19px}.gallery-tools .btn{flex:1;font-size:11px;padding:8px}.other-services{margin-top:35px}.other-services .section-heading{display:flex;gap:8px;align-items:flex-end}.other-services .section-heading h2{font-size:27px}#related-services{grid-template-columns:1fr}.related-link{padding:13px}.photo-dialog{width:calc(100vw - 16px)}.photo-dialog-header{padding:10px}.photo-dialog-header h2{font-size:14px}}
-.motorcycle-gallery-notice{background:#f7f7f8;border:1px solid var(--border);border-radius:14px;min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:26px;text-align:center}
-.motorcycle-gallery-notice .vehicle-silhouette{color:var(--red-dark);transform:scale(1.35);margin-bottom:6px}.motorcycle-gallery-notice strong{font-size:20px;letter-spacing:-.025em}.motorcycle-gallery-notice p{max-width:390px;color:var(--muted);font-size:14px}
+.gallery-main {
+    padding-block: 32px 65px
+}
+
+.breadcrumbs {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 22px
+}
+
+.breadcrumbs a:hover {
+    color: var(--red-dark);
+    text-decoration: underline
+}
+
+.breadcrumbs [aria-current] {
+    font-weight: 650;
+    color: var(--text)
+}
+
+.gallery-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 15px;
+    margin-bottom: 25px
+}
+
+.gallery-title h1 {
+    font-size: clamp(36px, 5vw, 62px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -.05em
+}
+
+.gallery-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(265px, 335px);
+    align-items: start;
+    gap: 22px
+}
+
+.gallery-panel,
+.gallery-info {
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: var(--shadow);
+    min-width: 0;
+    padding: 22px
+}
+
+.gallery-panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 17px
+}
+
+.gallery-panel-heading h2,
+.gallery-info h2 {
+    font-size: 23px;
+    line-height: 1.3;
+    letter-spacing: -.5px;
+    font-weight: 750
+}
+
+.gallery-panel-heading p {
+    font-size: 12px;
+    margin-top: 5px
+}
+
+.view-switch {
+    display: flex;
+    gap: 3px;
+    padding: 3px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #f5f6f7;
+    flex-shrink: 0
+}
+
+.view-switch button {
+    background: transparent;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 650;
+    border: 1px solid transparent;
+    padding: 8px;
+    border-radius: 6px;
+    min-height: 34px;
+    white-space: nowrap
+}
+
+.view-switch button[aria-pressed=true] {
+    border-color: #dce0e4;
+    background: #fff;
+    color: var(--charcoal);
+    box-shadow: 0 1px 4px #25293612
+}
+
+.compare-frame {
+    --comparison: 50%;
+    --ratio: 1.333;
+    position: relative;
+    aspect-ratio: var(--ratio);
+    width: 100%;
+    max-height: 660px;
+    max-width: calc(660px * var(--ratio));
+    margin: 0 auto;
+    background: #e2e4e6;
+    border-radius: 11px;
+    overflow: hidden;
+    isolation: isolate
+}
+
+.comparison-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    user-select: none;
+    pointer-events: none
+}
+
+.before-layer {
+    clip-path: inset(0 calc(100% - var(--comparison)) 0 0)
+}
+
+.compare-label {
+    position: absolute;
+    top: 14px;
+    padding: 7px 12px;
+    z-index: 2;
+    color: white;
+    background: #17191de0;
+    font-size: 12px;
+    font-weight: 750;
+    border-radius: 6px;
+    pointer-events: none
+}
+
+.before-label {
+    left: 14px
+}
+
+.after-label {
+    right: 14px
+}
+
+.compare-divider {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--comparison);
+    width: 3px;
+    background: white;
+    transform: translateX(-50%);
+    z-index: 3;
+    pointer-events: none;
+    box-shadow: 0 0 6px #0005
+}
+
+.compare-divider span {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    height: 42px;
+    width: 42px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: white;
+    color: var(--charcoal);
+    font-size: 23px;
+    box-shadow: 0 2px 13px #0004
+}
+
+.compare-frame input[type=range] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
+    z-index: 4;
+    touch-action: pan-y;
+    appearance: none;
+    -webkit-appearance: none;
+    background: transparent
+}
+
+.compare-frame input[type=range]::-webkit-slider-thumb {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 1px;
+    height: 100%
+}
+
+.compare-frame:focus-within {
+    outline: 3px solid var(--red);
+    outline-offset: 4px
+}
+
+.comparison-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px
+}
+
+.comparison-panel {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    background: #f7f8f9
+}
+
+.photo-button {
+    position: relative;
+    padding: 0;
+    display: block;
+    width: 100%;
+    background: #eee;
+    border: 0;
+    cursor: zoom-in
+}
+
+.comparison-image {
+    aspect-ratio: var(--ratio, 1);
+    width: 100%;
+    object-fit: contain
+}
+
+.photo-enlarge {
+    position: absolute;
+    right: 9px;
+    bottom: 9px;
+    background: #17191dd9;
+    color: white;
+    border-radius: 7px;
+    padding: 6px 9px
+}
+
+.comparison-panel figcaption {
+    padding: 11px 14px;
+    font-size: 13px;
+    font-weight: 700
+}
+
+.gallery-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 16px
+}
+
+.gallery-tools .btn {
+    min-height: 39px;
+    padding: 9px 14px;
+    font-size: 12px
+}
+
+.gallery-info {
+    position: sticky;
+    top: 100px
+}
+
+.gallery-info .section-kicker {
+    font-size: 11px
+}
+
+.service-description {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.7;
+    margin: 12px 0 20px
+}
+
+.gallery-price {
+    display: flex;
+    flex-direction: column;
+    background: #f7f8f9;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    margin: 0 0 17px;
+    gap: 3px
+}
+
+.gallery-price span {
+    color: var(--muted);
+    font-size: 12px
+}
+
+.gallery-price strong {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -.7px
+}
+
+.gallery-contact {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    border-top: 1px solid var(--border);
+    padding-top: 15px;
+    font-size: 13px
+}
+
+.gallery-contact a {
+    color: var(--red-dark);
+    font-weight: 650
+}
+
+.gallery-contact a:hover {
+    text-decoration: underline
+}
+
+.other-services {
+    margin-top: 55px
+}
+
+.other-services .section-heading {
+    align-items: center;
+    margin-bottom: 20px
+}
+
+.other-services .section-heading h2 {
+    font-size: 35px
+}
+
+#related-services {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px
+}
+
+.related-link {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid var(--border);
+    background: white;
+    border-radius: 10px;
+    padding: 15px 16px;
+    font-size: 14px;
+    font-weight: 700
+}
+
+.related-link span {
+    color: var(--red-dark)
+}
+
+.related-link:hover {
+    background: #fff5f5;
+    border-color: #e4abaf
+}
+
+.photo-dialog {
+    width: min(100vw - 28px, 1050px);
+    max-height: 95dvh;
+    max-width: none;
+    background: #17191d;
+    color: #fff;
+    border: 0;
+    border-radius: 14px;
+    padding: 0;
+    overflow: auto
+}
+
+.photo-dialog::backdrop {
+    background: #101115d9
+}
+
+.photo-dialog-header {
+    padding: 14px 19px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px
+}
+
+.photo-dialog-header h2 {
+    font-size: 17px
+}
+
+.photo-dialog-header .btn {
+    min-height: 36px;
+    padding: 7px 11px;
+    font-size: 12px
+}
+
+.photo-full {
+    display: grid;
+    place-items: center;
+    background: #101115;
+    min-height: 100px
+}
+
+.photo-full img {
+    width: auto;
+    max-width: 100%;
+    max-height: calc(95dvh - 145px);
+    height: auto;
+    object-fit: contain
+}
+
+.photo-dialog-actions {
+    display: flex;
+    justify-content: center;
+    gap: 9px;
+    padding: 12px
+}
+
+.photo-dialog-actions .btn {
+    min-height: 36px;
+    font-size: 13px
+}
+
+.photo-dialog-actions .btn[aria-pressed=true] {
+    background: #fff;
+    color: #191a1d
+}
+
+@media(max-width:1000px) {
+
+    .gallery-panel,
+    .gallery-info {
+        padding: 17px
+    }
+
+    .gallery-layout {
+        grid-template-columns: minmax(0, 1fr) 280px;
+        gap: 15px
+    }
+
+    .gallery-panel-heading {
+        flex-direction: column
+    }
+
+    .gallery-info {
+        top: 90px
+    }
+}
+
+@media(max-width:840px) {
+    .gallery-main {
+        padding-top: 25px
+    }
+
+    .gallery-layout {
+        grid-template-columns: 1fr
+    }
+
+    .gallery-info {
+        position: static
+    }
+
+    .gallery-panel-heading {
+        flex-direction: row
+    }
+
+    .gallery-title h1 {
+        font-size: 43px
+    }
+
+    #related-services {
+        grid-template-columns: repeat(2, minmax(0, 1fr))
+    }
+}
+
+@media(max-width:600px) {
+    .gallery-title {
+        display: block;
+        margin-bottom: 17px
+    }
+
+    .gallery-title h1 {
+        font-size: 36px;
+        margin-bottom: 13px
+    }
+
+    .gallery-title .btn {
+        min-height: 37px;
+        padding: 8px 12px;
+        font-size: 12px
+    }
+
+    .gallery-main {
+        padding-block: 20px 40px
+    }
+
+    .gallery-panel,
+    .gallery-info {
+        padding: 13px
+    }
+
+    .gallery-panel-heading {
+        flex-direction: column;
+        gap: 8px
+    }
+
+    .gallery-panel-heading h2,
+    .gallery-info h2 {
+        font-size: 21px
+    }
+
+    .comparison-grid {
+        gap: 7px
+    }
+
+    .comparison-panel figcaption {
+        padding: 8px;
+        font-size: 11px
+    }
+
+    .compare-label {
+        top: 9px;
+        font-size: 10px;
+        padding: 5px 8px
+    }
+
+    .before-label {
+        left: 9px
+    }
+
+    .after-label {
+        right: 9px
+    }
+
+    .compare-divider span {
+        width: 34px;
+        height: 34px;
+        font-size: 19px
+    }
+
+    .gallery-tools .btn {
+        flex: 1;
+        font-size: 11px;
+        padding: 8px
+    }
+
+    .other-services {
+        margin-top: 35px
+    }
+
+    .other-services .section-heading {
+        display: flex;
+        gap: 8px;
+        align-items: flex-end
+    }
+
+    .other-services .section-heading h2 {
+        font-size: 27px
+    }
+
+    #related-services {
+        grid-template-columns: 1fr
+    }
+
+    .related-link {
+        padding: 13px
+    }
+
+    .photo-dialog {
+        width: calc(100vw - 16px)
+    }
+
+    .photo-dialog-header {
+        padding: 10px
+    }
+
+    .photo-dialog-header h2 {
+        font-size: 14px
+    }
+}
+
+.motorcycle-gallery-notice {
+    background: #f7f7f8;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    min-height: 220px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 26px;
+    text-align: center
+}
+
+.motorcycle-gallery-notice .vehicle-silhouette {
+    color: var(--red-dark);
+    transform: scale(1.35);
+    margin-bottom: 6px
+}
+
+.motorcycle-gallery-notice strong {
+    font-size: 20px;
+    letter-spacing: -.025em
+}
+
+.motorcycle-gallery-notice p {
+    max-width: 390px;
+    color: var(--muted);
+    font-size: 14px
+}

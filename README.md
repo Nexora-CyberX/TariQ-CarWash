@@ -62,6 +62,8 @@ The hero photograph is stored locally at `public/images/hero1.jpg`. The project 
 
 Install dependencies with `npm install`. Create a PostgreSQL database, copy `.env.example` to `.env`, and set `DATABASE_URL` to the connection string for that database. Run `npm run migrate` and then run `npm start` and open `http://localhost:3000`. Use `/api/health` and `/api/db-health` to check the server and database connections. Run `npm test` for booking validation tests.
 
+For phone testing on your trusted private Wi-Fi, keep the server running in development (`NODE_ENV=development`, the default) and use `http://<laptop Wi-Fi IPv4 address>:3000` on the phone. Run `ipconfig` on the laptop to find the current Wi-Fi IPv4 address. Restart the server after changing the security configuration, then open a fresh tab on the phone. Development keeps Helmet's other security headers but does not upgrade HTTP resources to HTTPS. Public deployment must use HTTPS and `NODE_ENV=production`. HTTP on the LAN is unencrypted: use dummy customer data, avoid staff logins and do not expose the development port to the internet.
+
 ## Project structure
 
 ```text
@@ -137,6 +139,6 @@ The desktop sidebar can collapse to an icon-only rail and remembers that browser
 
 The workspace reads the existing booking schema; no new migration is needed for these admin views. Restart the Node server after updating the backend routes, then reload the admin page. `npm test` exercises booking and admin rendering logic; `npm run test:db` additionally checks the authenticated API against the configured PostgreSQL database using isolated temporary tables and a mock WhatsApp API.
 
-GET /api/catalog supplies PostgreSQL rates and service definitions from src/booking.js. POST /api/bookings requires an Idempotency-Key header containing a new UUID v4 per request. Reuse that key on retries. A replay returns 200 and the original ID. Changed details with the same key return 409. Use localhost or HTTPS for browser cryptography. The form reuses keys for identical pending submissions for 24 hours and successful submissions for one minute in the same browser. Blocked storage limits reuse to the open page.
+GET /api/catalog supplies PostgreSQL rates and service definitions from src/booking.js. POST /api/bookings requires an Idempotency-Key header containing a new UUID v4 per request. Reuse that key on retries. A replay returns 200 and the original ID. Changed details with the same key return 409. On localhost or HTTPS, browser cryptography hashes the request fingerprint and the form reuses keys for identical pending submissions for 24 hours and successful submissions for one minute in the same browser. On HTTP LAN origins, IDs are still cryptographically random but the retry key is held only in page memory, so refreshing the page or closing the tab may lose retry protection. Blocked storage also limits reuse to the open page.
 
 Run npm test for unit tests and npm run test:db for HTTP integration tests using an isolated temporary copy of the migrated PostgreSQL table.

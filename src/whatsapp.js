@@ -11,8 +11,8 @@ function configuration() {
   }
 
   if (!/^v\d+\.\d+$/.test(process.env.WHATSAPP_GRAPH_API_VERSION) ||
-      !/^\d+$/.test(process.env.WHATSAPP_PHONE_NUMBER_ID) ||
-      !/^[a-z0-9_]+$/.test(process.env.WHATSAPP_COMPLETION_TEMPLATE)) {
+    !/^\d+$/.test(process.env.WHATSAPP_PHONE_NUMBER_ID) ||
+    !/^[a-z0-9_]+$/.test(process.env.WHATSAPP_COMPLETION_TEMPLATE)) {
     throw new Error('WhatsApp Cloud API settings have an invalid format.');
   }
 
@@ -25,7 +25,7 @@ function configuration() {
   };
 }
 
-async function sendCompletionNotification({bookingId, customerName, phone}) {
+async function sendCompletionNotification({ bookingId, customerName, phone }) {
   const config = configuration();
   const response = await fetch(
     'https://graph.facebook.com/' + config.apiVersion + '/' + config.phoneNumberId + '/messages',
@@ -42,12 +42,12 @@ async function sendCompletionNotification({bookingId, customerName, phone}) {
         type: 'template',
         template: {
           name: config.template,
-          language: {code: config.language},
+          language: { code: config.language },
           components: [{
             type: 'body',
             parameters: [
-              {type: 'text', text: customerName},
-              {type: 'text', text: String(bookingId)},
+              { type: 'text', text: customerName },
+              { type: 'text', text: String(bookingId) },
             ],
           }],
         },
@@ -66,4 +66,4 @@ async function sendCompletionNotification({bookingId, customerName, phone}) {
   return messageId;
 }
 
-module.exports = {sendCompletionNotification};
+module.exports = { sendCompletionNotification };

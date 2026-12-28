@@ -75,7 +75,7 @@ function findMatchingPackage(serviceIds, PACKAGES) {
 }
 
 function createBooking(body, now = new Date(), pricing = catalog) {
-  const SERVICES = Object.fromEntries(pricing.services.map(x=>[x.id,x]));
+  const SERVICES = Object.fromEntries(pricing.services.map(x => [x.id, x]));
   now = new Date(now);
   const today = getBusinessDate(now);
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
@@ -91,12 +91,12 @@ function createBooking(body, now = new Date(), pricing = catalog) {
   if (!phone) throw invalid('Enter a valid Kenyan mobile phone number.');
 
   const vehicleId = body.vehicleId;
-  if (typeof vehicleId !== 'string' || !Object.prototype.hasOwnProperty.call(VEHICLES, vehicleId) || !pricing.vehicles.some(v=>v.id===vehicleId)) {
+  if (typeof vehicleId !== 'string' || !Object.prototype.hasOwnProperty.call(VEHICLES, vehicleId) || !pricing.vehicles.some(v => v.id === vehicleId)) {
     throw invalid('Choose a valid vehicle type.');
   }
   // Only positive, explicitly configured rates can be booked for this vehicle.
-  const available = id => Object.hasOwn(SERVICES,id) && Number.isSafeInteger(SERVICES[id].prices[vehicleId]) && SERVICES[id].prices[vehicleId] > 0;
-  const PACKAGES = Object.fromEntries(pricing.packages.filter(p=>p.includes.every(available)).map(x=>[x.id,x]));
+  const available = id => Object.hasOwn(SERVICES, id) && Number.isSafeInteger(SERVICES[id].prices[vehicleId]) && SERVICES[id].prices[vehicleId] > 0;
+  const PACKAGES = Object.fromEntries(pricing.packages.filter(p => p.includes.every(available)).map(x => [x.id, x]));
 
   let packageId = body.packageId === undefined || body.packageId === null
     ? null

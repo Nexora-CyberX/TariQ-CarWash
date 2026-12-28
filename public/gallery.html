@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="en">
+
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,44 +13,150 @@
     <script defer src="/js/booking-calculator.js"></script>
     <script defer src="/js/gallery-detail.js"></script>
 </head>
+
 <body class="gallery-page">
     <a class="skip-link" href="#service-title">Skip to service details</a>
     <header id="site-header" class="site-header">
         <div class="header-inner">
-            <a href="/#home" class="brand"><span class="brand-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5C12 2.5 5 10.2 5 15a7 7 0 0 0 14 0c0-4.8-7-12.5-7-12.5z"/></svg></span><span>TariQ<span class="brand-accent"> CarWash</span></span></a>
-            <nav id="nav-menu" class="site-nav" aria-label="Main navigation"><a href="/#home">Home</a><a href="/#services" aria-current="page">Services</a><a href="/#why-tariq">Why Us</a><a href="/#prices">Pricing &amp; booking</a><a href="/#contact">Contact</a></nav>
-            <div class="header-actions"><a class="header-phone" href="tel:+254792750254" aria-label="Call TariQ CarWash at 0792 750 254" title="Call 0792 750 254"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.69 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.33 1.85.56 2.81.69A2 2 0 0 1 22 16.92z"/></svg></a><a href="/#prices" id="gallery-header-book" class="btn btn-primary header-book">Book a wash <span aria-hidden="true">↗</span></a><button type="button" id="menu-toggle" class="menu-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Open menu"><span></span><span></span><span></span></button></div>
+            <a href="/#home" class="brand"><span class="brand-symbol"><svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 2.5C12 2.5 5 10.2 5 15a7 7 0 0 0 14 0c0-4.8-7-12.5-7-12.5z" />
+                    </svg></span><span>TariQ<span class="brand-accent"> CarWash</span></span></a>
+            <nav id="nav-menu" class="site-nav" aria-label="Main navigation"><a href="/#home">Home</a><a
+                    href="/#services" aria-current="page">Services</a><a href="/#why-tariq">Why Us</a><a
+                    href="/#prices">Pricing &amp; booking</a><a href="/#contact">Contact</a></nav>
+            <div class="header-actions"><a class="header-phone" href="tel:+254792750254"
+                    aria-label="Call TariQ CarWash at 0792 750 254" title="Call 0792 750 254"><svg viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                        stroke-linejoin="round" aria-hidden="true" focusable="false">
+                        <path
+                            d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.69 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.33 1.85.56 2.81.69A2 2 0 0 1 22 16.92z" />
+                    </svg></a><a href="/#prices" id="gallery-header-book" class="btn btn-primary header-book">Book a
+                    wash <span aria-hidden="true">↗</span></a><button type="button" id="menu-toggle" class="menu-toggle"
+                    aria-expanded="false" aria-controls="nav-menu"
+                    aria-label="Open menu"><span></span><span></span><span></span></button></div>
         </div>
-        <button id="nav-backdrop" class="nav-backdrop" type="button" aria-label="Close navigation" hidden tabindex="-1"></button>
+        <button id="nav-backdrop" class="nav-backdrop" type="button" aria-label="Close navigation" hidden
+            tabindex="-1"></button>
     </header>
     <main class="section-wrap gallery-main">
-        <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/#home">Home</a><span aria-hidden="true">/</span><a href="/#services">Services</a><span aria-hidden="true">/</span><span id="breadcrumb-current" aria-current="page">Gallery</span></nav>
-        <div class="gallery-title"><div><p class="section-kicker" id="gallery-kicker">Service gallery</p><h1 id="service-title">Service gallery</h1></div><a href="/#services" class="btn btn-outline">← All services</a></div>
+        <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/#home">Home</a><span aria-hidden="true">/</span><a
+                href="/#services">Services</a><span aria-hidden="true">/</span><span id="breadcrumb-current"
+                aria-current="page">Gallery</span></nav>
+        <div class="gallery-title">
+            <div>
+                <p class="section-kicker" id="gallery-kicker">Service gallery</p>
+                <h1 id="service-title">Service gallery</h1>
+            </div><a href="/#services" class="btn btn-outline">← All services</a>
+        </div>
         <p id="service-error" class="notice" role="status" hidden></p>
         <div id="service-content" hidden>
             <div class="gallery-layout">
-                <section class="gallery-panel" aria-labelledby="comparison-title"><div class="gallery-panel-heading"><div><h2 id="comparison-title">Before and after</h2><p class="muted" id="comparison-help">Drag the slider to compare the photos or view them side by side.</p></div><div id="comparison-modes" class="view-switch" role="group" aria-label="Gallery layout"><button type="button" id="slider-mode" aria-pressed="true">Compare</button><button type="button" id="side-mode" aria-pressed="false">Side by side</button></div></div>
+                <section class="gallery-panel" aria-labelledby="comparison-title">
+                    <div class="gallery-panel-heading">
+                        <div>
+                            <h2 id="comparison-title">Before and after</h2>
+                            <p class="muted" id="comparison-help">Drag the slider to compare the photos or view them
+                                side by side.</p>
+                        </div>
+                        <div id="comparison-modes" class="view-switch" role="group" aria-label="Gallery layout"><button
+                                type="button" id="slider-mode" aria-pressed="true">Compare</button><button type="button"
+                                id="side-mode" aria-pressed="false">Side by side</button></div>
+                    </div>
                     <div id="comparison-slider" class="compare-frame">
                         <img id="slider-after" class="comparison-layer after-layer" alt="" decoding="async">
                         <img id="slider-before" class="comparison-layer before-layer" alt="" decoding="async">
-                        <span class="compare-label before-label">Before</span><span class="compare-label after-label">After</span>
+                        <span class="compare-label before-label">Before</span><span
+                            class="compare-label after-label">After</span>
                         <div class="compare-divider" aria-hidden="true"><span>↔</span></div>
-                        <label class="sr-only" for="comparison-range">Reveal before photo</label><input type="range" id="comparison-range" min="0" max="100" value="50" aria-describedby="comparison-help">
+                        <label class="sr-only" for="comparison-range">Reveal before photo</label><input type="range"
+                            id="comparison-range" min="0" max="100" value="50" aria-describedby="comparison-help">
                     </div>
                     <div id="comparison-grid" class="comparison-grid" hidden>
-                        <figure class="comparison-panel"><button id="before-open" class="photo-button" type="button" aria-label="View before photo in full"><img id="before-image" class="comparison-image" alt="" decoding="async"><span class="photo-enlarge" aria-hidden="true">↗</span></button><figcaption>Before service</figcaption></figure>
-                        <figure class="comparison-panel"><button id="after-open" class="photo-button" type="button" aria-label="View after photo in full"><img id="after-image" class="comparison-image" alt="" decoding="async"><span class="photo-enlarge" aria-hidden="true">↗</span></button><figcaption>After service</figcaption></figure>
+                        <figure class="comparison-panel"><button id="before-open" class="photo-button" type="button"
+                                aria-label="View before photo in full"><img id="before-image" class="comparison-image"
+                                    alt="" decoding="async"><span class="photo-enlarge"
+                                    aria-hidden="true">↗</span></button>
+                            <figcaption>Before service</figcaption>
+                        </figure>
+                        <figure class="comparison-panel"><button id="after-open" class="photo-button" type="button"
+                                aria-label="View after photo in full"><img id="after-image" class="comparison-image"
+                                    alt="" decoding="async"><span class="photo-enlarge"
+                                    aria-hidden="true">↗</span></button>
+                            <figcaption>After service</figcaption>
+                        </figure>
                     </div>
-                    <div id="gallery-tools" class="gallery-tools"><button type="button" id="full-before" class="btn btn-outline">View before photo ↗</button><button type="button" id="full-after" class="btn btn-outline">View after photo ↗</button></div>
-                    <div id="motorcycle-gallery-notice" class="motorcycle-gallery-notice" hidden><span class="vehicle-silhouette motorcycle" aria-hidden="true"><i></i><i></i></span><strong>Dedicated motorcycle service</strong><p>Explore the current price and book your wash. Our original service photographs will be added when available.</p></div>
+                    <div id="gallery-tools" class="gallery-tools"><button type="button" id="full-before"
+                            class="btn btn-outline">View before photo ↗</button><button type="button" id="full-after"
+                            class="btn btn-outline">View after photo ↗</button></div>
+                    <div id="motorcycle-gallery-notice" class="motorcycle-gallery-notice" hidden><span
+                            class="vehicle-silhouette motorcycle"
+                            aria-hidden="true"><i></i><i></i></span><strong>Dedicated motorcycle service</strong>
+                        <p>Explore the current price and book your wash. Our original service photographs will be added
+                            when available.</p>
+                    </div>
                 </section>
-                <aside class="gallery-info"><p class="section-kicker">About this service</p><h2 id="service-info-title">Vehicle care</h2><p id="service-description" class="service-description"></p><div class="gallery-price" id="gallery-price" hidden><span>Starting price</span><strong id="gallery-start"></strong><span>Depends on vehicle type</span></div><a id="gallery-book-link" class="btn btn-primary full-width" href="/#prices">Choose this service ↗</a><p class="summary-note">See the current estimate for your vehicle and request an appointment online. Availability is confirmed by our team.</p><div class="gallery-contact"><strong>Have a question?</strong><a href="tel:+254792750254">Call 0792 750 254 ↗</a><a href="https://wa.me/254792750254" target="_blank" rel="noopener noreferrer">Chat on WhatsApp ↗</a></div></aside>
+                <aside class="gallery-info">
+                    <p class="section-kicker">About this service</p>
+                    <h2 id="service-info-title">Vehicle care</h2>
+                    <p id="service-description" class="service-description"></p>
+                    <div class="gallery-price" id="gallery-price" hidden><span>Starting price</span><strong
+                            id="gallery-start"></strong><span>Depends on vehicle type</span></div><a
+                        id="gallery-book-link" class="btn btn-primary full-width" href="/#prices">Choose this service
+                        ↗</a>
+                    <p class="summary-note">See the current estimate for your vehicle and request an appointment online.
+                        Availability is confirmed by our team.</p>
+                    <div class="gallery-contact"><strong>Have a question?</strong><a href="tel:+254792750254">Call 0792
+                            750 254 ↗</a><a href="https://wa.me/254792750254" target="_blank"
+                            rel="noopener noreferrer">Chat on WhatsApp ↗</a></div>
+                </aside>
             </div>
-            <section class="other-services" aria-labelledby="other-services-title"><div class="section-heading"><div><p class="section-kicker">Explore more</p><h2 id="other-services-title">Other services</h2></div><a href="/#services" class="text-button">All services ↗</a></div><div id="related-services"></div></section>
+            <section class="other-services" aria-labelledby="other-services-title">
+                <div class="section-heading">
+                    <div>
+                        <p class="section-kicker">Explore more</p>
+                        <h2 id="other-services-title">Other services</h2>
+                    </div><a href="/#services" class="text-button">All services ↗</a>
+                </div>
+                <div id="related-services"></div>
+            </section>
         </div>
     </main>
-    <footer class="site-footer"><div class="section-wrap footer-grid"><div class="footer-brand"><a href="/#home" class="brand"><span class="brand-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5C12 2.5 5 10.2 5 15a7 7 0 0 0 14 0c0-4.8-7-12.5-7-12.5z"/></svg></span><span>TariQ<span class="brand-accent"> CarWash</span></span></a><p>Professional vehicle washing and care.</p></div><div><h2>Explore</h2><a href="/#services">Our services</a><a href="/#why-tariq">Why Us</a><a href="/#prices">Pricing &amp; booking</a></div><div><h2>Contact</h2><a href="tel:+254792750254">0792 750 254</a><a href="https://wa.me/254792750254" target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a><span>Mon–Sat · 7 AM–5 PM EAT</span><span>Closed Sundays</span></div></div><div class="section-wrap footer-bottom"><p>&copy; <span id="year">2026</span> TariQ CarWash. All rights reserved.</p><a href="/#home">Home ↗</a></div></footer>
-    <div class="mobile-action-bar" id="mobile-action-bar"><a class="mobile-contact" href="tel:+254792750254">Call</a><a class="mobile-contact chat-action" href="https://wa.me/254792750254" target="_blank" rel="noopener noreferrer">Chat</a><a id="gallery-mobile-book" href="/#prices" class="btn btn-primary">Choose service ↗</a></div>
-    <dialog id="photo-dialog" class="photo-dialog" aria-labelledby="photo-title"><div class="photo-dialog-header"><h2 id="photo-title">Service photo</h2><button id="photo-close" class="btn btn-on-dark" type="button">Close ×</button></div><div class="photo-full"><img id="full-image" alt=""></div><div class="photo-dialog-actions"><button type="button" id="lightbox-before" class="btn btn-on-dark" aria-pressed="true">Before</button><button type="button" id="lightbox-after" class="btn btn-on-dark" aria-pressed="false">After</button></div></dialog>
+    <footer class="site-footer">
+        <div class="section-wrap footer-grid">
+            <div class="footer-brand"><a href="/#home" class="brand"><span class="brand-symbol"><svg viewBox="0 0 24 24"
+                            aria-hidden="true">
+                            <path d="M12 2.5C12 2.5 5 10.2 5 15a7 7 0 0 0 14 0c0-4.8-7-12.5-7-12.5z" />
+                        </svg></span><span>TariQ<span class="brand-accent"> CarWash</span></span></a>
+                <p>Professional vehicle washing and care.</p>
+            </div>
+            <div>
+                <h2>Explore</h2><a href="/#services">Our services</a><a href="/#why-tariq">Why Us</a><a
+                    href="/#prices">Pricing &amp; booking</a>
+            </div>
+            <div>
+                <h2>Contact</h2><a href="tel:+254792750254">0792 750 254</a><a href="https://wa.me/254792750254"
+                    target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a><span>Mon–Sat · 7 AM–5 PM
+                    EAT</span><span>Closed Sundays</span>
+            </div>
+        </div>
+        <div class="section-wrap footer-bottom">
+            <p>&copy; <span id="year">2026</span> TariQ CarWash. All rights reserved.</p><a href="/#home">Home ↗</a>
+        </div>
+    </footer>
+    <div class="mobile-action-bar" id="mobile-action-bar"><a class="mobile-contact" href="tel:+254792750254">Call</a><a
+            class="mobile-contact chat-action" href="https://wa.me/254792750254" target="_blank"
+            rel="noopener noreferrer">Chat</a><a id="gallery-mobile-book" href="/#prices" class="btn btn-primary">Choose
+            service ↗</a></div>
+    <dialog id="photo-dialog" class="photo-dialog" aria-labelledby="photo-title">
+        <div class="photo-dialog-header">
+            <h2 id="photo-title">Service photo</h2><button id="photo-close" class="btn btn-on-dark" type="button">Close
+                ×</button>
+        </div>
+        <div class="photo-full"><img id="full-image" alt=""></div>
+        <div class="photo-dialog-actions"><button type="button" id="lightbox-before" class="btn btn-on-dark"
+                aria-pressed="true">Before</button><button type="button" id="lightbox-after" class="btn btn-on-dark"
+                aria-pressed="false">After</button></div>
+    </dialog>
 </body>
+
 </html>

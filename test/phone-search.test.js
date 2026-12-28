@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {normalizePhoneSearch} = require('../src/phone');
+const { normalizePhoneSearch } = require('../src/phone');
 
 test('normalizes supported Kenyan phone search formats', () => {
   assert.equal(normalizePhoneSearch('0712345678'), '254712345678');

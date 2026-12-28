@@ -55,33 +55,33 @@ test('rejects malformed dates and times', () => {
 test('uses Nairobi time for same-day requests including closing time', () => {
   const now = '2027-01-04T07:00:00Z';
   assert.throws(() => createBooking(validRequest, now), /later time/);
-  assert.equal(createBooking({...validRequest, time:'10:01'}, now).total, 950);
-  assert.throws(() => createBooking({...validRequest, time:null}, '2027-01-04T14:01:00Z'), /later time/);
+  assert.equal(createBooking({ ...validRequest, time: '10:01' }, now).total, 950);
+  assert.throws(() => createBooking({ ...validRequest, time: null }, '2027-01-04T14:01:00Z'), /later time/);
 });
 
 test('rejects invalid fields, duplicates, empty selections and past dates', () => {
-  for (const patch of [{phone:'bad'}, {vehicleId:'bus'}, {packageId:'invalid'},
-    {packageId:null,serviceIds:[]}, {serviceIds:['engine','engine']},
-    {notes:'a'.repeat(501)}, {date:'2026-12-12'}, {time:'06:59'},
-    {whatsappUpdatesOptIn:'yes'}]) {
-    assert.throws(() => createBooking({...validRequest,...patch}, '2027-01-01'), {status:400});
+  for (const patch of [{ phone: 'bad' }, { vehicleId: 'bus' }, { packageId: 'invalid' },
+  { packageId: null, serviceIds: [] }, { serviceIds: ['engine', 'engine'] },
+  { notes: 'a'.repeat(501) }, { date: '2026-12-12' }, { time: '06:59' },
+  { whatsappUpdatesOptIn: 'yes' }]) {
+    assert.throws(() => createBooking({ ...validRequest, ...patch }, '2027-01-01'), { status: 400 });
   }
 });
 
 test('stores explicit WhatsApp update consent and defaults old requests to no consent', () => {
   assert.equal(createBooking(validRequest, '2027-01-01').whatsappUpdatesOptIn, false);
-  assert.equal(createBooking({...validRequest,whatsappUpdatesOptIn:true}, '2027-01-01').whatsappUpdatesOptIn, true);
+  assert.equal(createBooking({ ...validRequest, whatsappUpdatesOptIn: true }, '2027-01-01').whatsappUpdatesOptIn, true);
 });
 test('prices packages and extras across vehicles', () => {
-  for (const [vehicleId,total] of [['saloon',950],['suv',1250],['van',1600]]) {
-    assert.equal(createBooking({...validRequest,vehicleId}, '2027-01-01').total,total);
+  for (const [vehicleId, total] of [['saloon', 950], ['suv', 1250], ['van', 1600]]) {
+    assert.equal(createBooking({ ...validRequest, vehicleId }, '2027-01-01').total, total);
   }
 });
 
 test('applies the matching package rate to individually selected services', () => {
   const { catalog } = require('../src/booking');
   for (const pkg of catalog.packages) {
-    for (const {id:vehicleId} of catalog.vehicles.filter(v=>pkg.includes.every(id=>catalog.services.find(s=>s.id===id).prices[v.id]>0))) {
+    for (const { id: vehicleId } of catalog.vehicles.filter(v => pkg.includes.every(id => catalog.services.find(s => s.id === id).prices[v.id] > 0))) {
       const request = { ...validRequest, vehicleId };
       const individualBooking = createBooking({
         ...request,
@@ -119,14 +119,14 @@ test('upgrades a package and extras to a matching larger package rate', () => {
   assert.deepEqual(booking.serviceIds, []);
 });
 
-test('motorcycle booking prices are authoritative and reject incompatible combinations',()=>{
-  const bike={...validRequest,vehicleId:'motorcycle',packageId:'bike_full',serviceIds:[]};
-  const b=createBooking(bike,'2027-01-01');
-  assert.equal(b.vehicleLabel,'Motorcycle / Sport Bike');
-  assert.equal(b.total,850);
-  assert.equal(createBooking({...bike,packageId:'bike_quick',serviceIds:[]},'2027-01-01').total,350);
-  assert.equal(createBooking({...bike,packageId:'bike_showroom'},'2027-01-01').total,1350);
-  assert.equal(createBooking({...bike,packageId:null,serviceIds:['bike_rims','bike_seat']},'2027-01-01').total,300);
-  for(const patch of [{packageId:'quick'},{serviceIds:['vacuum']},{serviceIds:['bike_chain']},{vehicleId:'saloon'}])assert.throws(()=>createBooking({...bike,...patch},'2027-01-01'),{status:400});
-  assert.throws(()=>createBooking({...validRequest,packageId:null,serviceIds:['bike_body']},'2027-01-01'),{status:400});
+test('motorcycle booking prices are authoritative and reject incompatible combinations', () => {
+  const bike = { ...validRequest, vehicleId: 'motorcycle', packageId: 'bike_full', serviceIds: [] };
+  const b = createBooking(bike, '2027-01-01');
+  assert.equal(b.vehicleLabel, 'Motorcycle / Sport Bike');
+  assert.equal(b.total, 850);
+  assert.equal(createBooking({ ...bike, packageId: 'bike_quick', serviceIds: [] }, '2027-01-01').total, 350);
+  assert.equal(createBooking({ ...bike, packageId: 'bike_showroom' }, '2027-01-01').total, 1350);
+  assert.equal(createBooking({ ...bike, packageId: null, serviceIds: ['bike_rims', 'bike_seat'] }, '2027-01-01').total, 300);
+  for (const patch of [{ packageId: 'quick' }, { serviceIds: ['vacuum'] }, { serviceIds: ['bike_chain'] }, { vehicleId: 'saloon' }]) assert.throws(() => createBooking({ ...bike, ...patch }, '2027-01-01'), { status: 400 });
+  assert.throws(() => createBooking({ ...validRequest, packageId: null, serviceIds: ['bike_body'] }, '2027-01-01'), { status: 400 });
 });

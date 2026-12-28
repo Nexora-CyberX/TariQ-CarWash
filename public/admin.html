@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="en">
+
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,124 +8,351 @@
     <link rel="stylesheet" href="/css/admin.css">
     <script defer src="/js/admin.js"></script>
 </head>
+
 <body>
-<header class="topbar">
-    <div class="topbar-brand"><button id="mobile-menu" class="mobile-menu" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="staff-sidebar" hidden><span class="menu-icon" aria-hidden="true"></span></button><a class="brand" href="/admin.html"><span class="mark" aria-hidden="true"></span><span>TariQ <strong>CarWash</strong></span><small>Staff workspace</small></a></div>
-    <div id="header-tools" class="header-tools" hidden>
-        <div class="breadcrumb"><span>Workspace</span><span aria-hidden="true">/</span><strong id="breadcrumb-view">Overview</strong></div>
-        <form id="global-search" class="global-search"><label class="sr-only" for="global-q">Search booking requests</label><input id="global-q" maxlength="100" placeholder="Search bookings or customers"><button type="submit" class="search-button" aria-label="Search"><span class="search-icon" aria-hidden="true"></span></button></form>
-        <button id="header-alerts" class="header-icon-button" type="button" aria-label="WhatsApp notifications" title="WhatsApp notifications"><span class="bell-icon" aria-hidden="true"></span><span id="header-alert-badge" class="header-count" hidden></span></button>
-        <details id="profile-menu" class="profile-menu"><summary aria-label="Staff account menu"><span class="profile-avatar" id="profile-initial">S</span><span class="profile-text"><strong id="profile-name">Staff</strong><small>Staff account</small></span><span class="profile-chevron" aria-hidden="true"></span></summary><div class="profile-dropdown"><button type="button" id="profile-settings">Settings</button><button type="button" id="logout" hidden>Sign out</button></div></details>
-    </div>
-    <div id="loading-bar" class="loading-bar" role="status" aria-label="Loading dashboard" hidden></div>
-</header>
-<main id="workspace">
-    <section id="login-panel" aria-labelledby="login-title">
-        <h1 id="login-title">Staff sign in</h1>
-        <form id="login">
-            <label>Username<input id="username" required autocomplete="username"></label>
-            <label>Staff password<input type="password" autocomplete="current-password" required id="password"></label>
-            <button>Sign in</button>
-        </form>
-    </section>
-    <p role="status" id="message"></p>
-    <div id="desk" hidden>
-        <button id="sidebar-backdrop" class="sidebar-backdrop" type="button" aria-label="Close navigation" tabindex="-1" hidden></button>
-        <aside id="staff-sidebar" class="sidebar" aria-label="Staff navigation">
-            <div class="sidebar-header">
-                <span class="sidebar-title">Workspace</span>
-                <button id="sidebar-toggle" class="sidebar-toggle" type="button" aria-label="Collapse sidebar" aria-expanded="true" aria-controls="admin-nav" title="Collapse sidebar"><span class="collapse-icon" aria-hidden="true"></span></button>
-                <button id="sidebar-close" class="sidebar-close" type="button" aria-label="Close navigation" title="Close navigation"><span class="close-icon" aria-hidden="true"></span></button>
-            </div>
-            <nav id="admin-nav" aria-label="Admin sections">
-                <div class="nav-group"><span class="nav-group-label">Workspace</span><button type="button" data-view="overview" aria-current="page" aria-label="Overview" title="Overview"><span class="nav-icon nav-icon-overview" aria-hidden="true"></span><span class="nav-label">Overview</span></button></div>
-                <div class="nav-group">
-                    <span class="nav-group-label">Operations</span>
-                    <button id="nav-bookings" type="button" data-view="bookings" aria-label="Bookings" title="Bookings"><span class="nav-icon nav-icon-bookings" aria-hidden="true"></span><span class="nav-label">Bookings</span><span id="pending-badge" class="nav-count pending-count" aria-hidden="true" hidden></span></button>
-                    <button type="button" data-view="schedule" aria-label="Bay schedule" title="Bay schedule"><span class="nav-icon nav-icon-schedule" aria-hidden="true"></span><span class="nav-label">Bay schedule</span></button>
-                </div>
-                <div class="nav-group">
-                    <span class="nav-group-label">Business</span>
-                    <button type="button" data-view="analytics" aria-label="Revenue analytics" title="Revenue analytics"><span class="nav-icon nav-icon-analytics" aria-hidden="true"></span><span class="nav-label">Revenue analytics</span></button>
-                    <button type="button" data-view="customers" aria-label="Customers" title="Customers"><span class="nav-icon nav-icon-customers" aria-hidden="true"></span><span class="nav-label">Customers</span></button>
-                </div>
-                <div class="nav-group">
-                    <span class="nav-group-label">Management</span>
-                    <button id="nav-whatsapp" type="button" data-view="notifications" aria-label="WhatsApp" title="WhatsApp"><span class="nav-icon nav-icon-chat" aria-hidden="true"></span><span class="nav-label">WhatsApp</span><span id="whatsapp-badge" class="nav-count attention-count" aria-hidden="true" hidden></span></button>
-                    <button type="button" data-view="settings" aria-label="Settings" title="Settings"><span class="nav-icon nav-icon-settings" aria-hidden="true"></span><span class="nav-label">Settings</span></button>
-                </div>
-            </nav>
-            <div class="sidebar-footer" title="East Africa Time">
-                <div class="sidebar-clock-icon" aria-hidden="true"><span></span></div>
-                <div class="sidebar-clock-text"><span class="sidebar-clock-label">Kenya time (EAT)</span><time id="sidebar-clock">--:--</time></div>
-                <span class="sidebar-timezone" aria-hidden="true">UTC+3</span>
-            </div>
-        </aside>
-        <div class="pages">
-            <section id="view-overview" class="view" aria-labelledby="overview-title">
-                <div class="page-heading overview-heading"><div><h1 id="overview-title">Overview</h1><p id="overview-date" class="muted"></p></div><button type="button" class="secondary" data-refresh>Refresh</button></div>
-                <div id="overview-metrics" class="summary-grid overview-metrics" aria-live="polite"></div>
-                <div class="dashboard-grid">
-                    <section class="panel overview-chart-panel"><div class="panel-heading"><div><h2>Completed booking value</h2><p class="muted">Last 7 days by requested service date (KES estimates)</p></div><button type="button" id="overview-analytics" class="link-button">View analytics <span aria-hidden="true">›</span></button></div><div id="overview-chart" aria-live="polite"></div></section>
-                    <section class="panel attention-panel"><div class="panel-heading"><div><h2>Needs attention</h2><p class="muted">Open operational tasks</p></div></div><div id="overview-attention" aria-live="polite"></div></section>
-                    <section class="panel upcoming-panel"><div class="panel-heading"><div><h2>Upcoming reservations</h2><p class="muted">Confirmed and in progress</p></div><button type="button" id="overview-schedule" class="link-button">Open schedule <span aria-hidden="true">›</span></button></div><div id="overview-upcoming" aria-live="polite"></div></section>
-                    <section class="panel availability-panel"><div class="panel-heading"><div><h2>Today's bay availability</h2><p class="muted">Reserved time across configured bays</p></div></div><div id="overview-availability" aria-live="polite"></div></section>
-                </div>
-            </section>
-            <section id="view-bookings" class="view" hidden aria-labelledby="booking-title">
-                <div class="page-heading"><h1 id="booking-title">Booking requests</h1><button type="button" class="secondary" data-refresh>Refresh</button></div>
-                <section id="statistics" aria-labelledby="statistics-title">
-                    <h2 id="statistics-title">All-time booking statistics</h2>
-                    <div id="statistics-grid" aria-live="polite"></div>
-                </section>
-                <div id="history-filter" class="context-banner" hidden><span id="history-label"></span><button type="button" class="secondary small" id="clear-history">Clear filter</button></div>
-                <form id="filters" class="toolbar">
-                    <label>Customer, phone or ID<input id="q" maxlength="100" placeholder="Search bookings"></label>
-                    <label>Requested date<input type="date" id="date"></label>
-                    <label>Status<select id="status"><option value="">All requests</option></select></label><label>Vehicle<select id="booking-vehicle"><option value="">All vehicles</option><option value="saloon">Saloon / hatchback</option><option value="suv">SUV / pickup</option><option value="van">Van / matatu</option><option value="motorcycle">Motorcycle / Sport Bike</option></select></label>
-                    <button>Search</button><button type="reset">Clear</button>
-                </form>
-                <div class="list-heading"><div><h2>Booking directory</h2><p class="muted" id="booking-result-count"></p></div><div class="segmented" role="group" aria-label="Booking layout"><button id="booking-table-mode" type="button" aria-pressed="true">Table</button><button id="booking-card-mode" type="button" aria-pressed="false">Cards</button></div></div>
-                <div id="booking-quick-filters" class="quick-filters" aria-label="Quick booking filters"></div>
-                <div id="list" aria-live="polite"></div>
-                <nav class="pagination" aria-label="Booking pages"><button id="prev">Previous</button><span id="page"></span><button id="next">Next</button></nav>
-            </section>
-            <section id="view-schedule" class="view" hidden aria-labelledby="schedule-title">
-                <div class="page-heading"><h1 id="schedule-title">Car wash bay schedule</h1><button type="button" class="secondary" data-refresh>Refresh</button></div>
-                <form id="schedule-form" class="toolbar"><label>Schedule date<input id="schedule-date" type="date" required></label><div class="date-controls"><button type="button" class="secondary" id="schedule-prev" aria-label="Previous day">&larr;</button><button type="button" class="secondary" id="schedule-today">Today</button><button type="button" class="secondary" id="schedule-next" aria-label="Next day">&rarr;</button></div><button>View schedule</button></form>
-                <div id="schedule-summary" class="summary-grid" aria-live="polite"></div>
-                <section class="panel schedule-panel"><div class="panel-heading"><div><h2>Daily bay calendar</h2><p class="muted">07:00-17:00, Kenya time. Reservations are shown in their assigned bays.</p></div><button type="button" class="secondary" id="schedule-bookings">View day bookings</button></div><div class="calendar-legend"><span><i class="legend-dot available-dot"></i> Unreserved</span><span><i class="legend-dot reserved-dot"></i> Confirmed</span><span><i class="legend-dot progress-dot"></i> In progress</span><span><i class="legend-dot now-dot"></i> Current time</span></div><div id="schedule-list" aria-live="polite"></div></section>
-            </section>
-            <section id="view-analytics" class="view" hidden aria-labelledby="analytics-title">
-                <div class="page-heading"><h1 id="analytics-title">Revenue analytics</h1><label class="compact-field">Period<select id="analytics-days"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option></select></label></div>
-                <p class="muted intro">Estimated booking values by requested service date, not actual cash collected. Cancelled bookings are excluded.</p>
-                <div id="analytics-summary" class="summary-grid analytics-summary" aria-live="polite"></div>
-                <div class="analytics-layout"><section class="panel"><div class="panel-heading"><div><h2>Completed booking value</h2><p class="muted" id="chart-caption"></p></div></div><div id="analytics-chart" aria-live="polite"></div></section><section class="panel"><div class="panel-heading"><div><h2>Popular services</h2><p class="muted">Packages and separately selected services in completed bookings.</p></div></div><div id="popular-items" aria-live="polite"></div></section></div><section class="panel vehicle-revenue-panel"><div class="panel-heading"><div><h2>Value by vehicle type</h2><p class="muted">Completed and open booking estimates for the selected period.</p></div></div><div id="vehicle-revenue" aria-live="polite"></div></section>
-            </section>
-            <section id="view-customers" class="view" hidden aria-labelledby="customers-title">
-                <div class="page-heading"><h1 id="customers-title">Customers</h1><button type="button" class="secondary" data-refresh>Refresh</button></div>
-                <form class="toolbar" id="customer-form"><label>Customer name or phone<input id="customer-q" maxlength="100" placeholder="Search customers"></label><button>Search</button><button type="reset">Clear</button></form>
-                <section class="panel"><div class="panel-heading"><h2 id="customers-count">Customer directory</h2></div><div id="customer-list" aria-live="polite"></div></section>
-                <nav class="pagination" aria-label="Customer pages"><button id="customer-prev">Previous</button><span id="customer-page"></span><button id="customer-next">Next</button></nav>
-            </section>
-            <section id="view-notifications" class="view" hidden aria-labelledby="notifications-title">
-                <div class="page-heading"><h1 id="notifications-title">WhatsApp notifications</h1><button type="button" class="secondary" data-refresh>Refresh</button></div>
-                <p class="muted intro">Completion messages for customers who opted in. API acceptance is not a delivery or read receipt.</p>
-                <div id="notification-summary" class="summary-grid" aria-live="polite"></div>
-                <form class="toolbar" id="notification-form"><label>Notification status<select id="notification-status"><option value="">All notifications</option><option value="attention">Needs attention</option><option value="accepted">Accepted by WhatsApp</option><option value="failed">Failed</option><option value="pending">Pending</option><option value="sending">Sending</option><option value="not_sent">Not sent</option></select></label><button>Apply filter</button></form>
-                <section class="panel"><div id="notification-list" aria-live="polite"></div></section>
-                <nav class="pagination" aria-label="Notification pages"><button id="notification-prev">Previous</button><span id="notification-page"></span><button id="notification-next">Next</button></nav>
-            </section>
-            <section id="view-settings" class="view" hidden aria-labelledby="settings-title">
-                <div class="page-heading"><h1 id="settings-title">Settings &amp; pricing</h1></div>
-                <div id="settings" class="settings-layout">
-                    <section class="panel"><h2>Physical wash bays</h2><p class="muted">Register a bay before assigning appointments.</p><form id="bays" class="settings-form"><label>Bay number<input required type="number" min="1" max="1000" id="bay"></label><button>Add bay</button></form><div id="configured"></div></section>
-                    <section class="panel pricing-panel"><div class="panel-heading"><div><h2>Price catalog</h2><p class="muted">Changes apply to new bookings only. Package discounts are whole percentages.</p></div><button id="settings-refresh" type="button" class="secondary">Refresh</button></div><div class="price-filters"><label>Find a rate<input id="rate-search" placeholder="Service, package or vehicle"></label><label>Category<select id="rate-category"><option value="all">All rates</option><option value="service">Service prices</option><option value="package">Package discounts</option></select></label></div><div id="rate-list" aria-live="polite"></div><form id="rates" class="settings-form rate-editor"><label>Service or package<select id="rate" required></select></label><label id="unit">Price<input type="number" min="1" required id="amount"></label><p id="rate-preview" class="muted"></p><button>Save rate</button></form></section>
-                </div>
-            </section>
+    <header class="topbar">
+        <div class="topbar-brand"><button id="mobile-menu" class="mobile-menu" type="button"
+                aria-label="Open navigation" aria-expanded="false" aria-controls="staff-sidebar" hidden><span
+                    class="menu-icon" aria-hidden="true"></span></button><a class="brand" href="/admin.html"><span
+                    class="mark" aria-hidden="true"></span><span>TariQ <strong>CarWash</strong></span><small>Staff
+                    workspace</small></a></div>
+        <div id="header-tools" class="header-tools" hidden>
+            <div class="breadcrumb"><span>Workspace</span><span aria-hidden="true">/</span><strong
+                    id="breadcrumb-view">Overview</strong></div>
+            <form id="global-search" class="global-search"><label class="sr-only" for="global-q">Search booking
+                    requests</label><input id="global-q" maxlength="100"
+                    placeholder="Search bookings or customers"><button type="submit" class="search-button"
+                    aria-label="Search"><span class="search-icon" aria-hidden="true"></span></button></form>
+            <button id="header-alerts" class="header-icon-button" type="button" aria-label="WhatsApp notifications"
+                title="WhatsApp notifications"><span class="bell-icon" aria-hidden="true"></span><span
+                    id="header-alert-badge" class="header-count" hidden></span></button>
+            <details id="profile-menu" class="profile-menu">
+                <summary aria-label="Staff account menu"><span class="profile-avatar" id="profile-initial">S</span><span
+                        class="profile-text"><strong id="profile-name">Staff</strong><small>Staff
+                            account</small></span><span class="profile-chevron" aria-hidden="true"></span></summary>
+                <div class="profile-dropdown"><button type="button" id="profile-settings">Settings</button><button
+                        type="button" id="logout" hidden>Sign out</button></div>
+            </details>
         </div>
-    </div>
-</main>
-<dialog id="detail-drawer" class="detail-drawer" aria-labelledby="detail-title"><div class="drawer-heading"><h2 id="detail-title">Details</h2><button type="button" id="detail-close" class="secondary" aria-label="Close details">Close</button></div><p id="drawer-message" role="status" class="drawer-message" hidden></p><div id="detail-body" class="detail-body"></div></dialog>
+        <div id="loading-bar" class="loading-bar" role="status" aria-label="Loading dashboard" hidden></div>
+    </header>
+    <main id="workspace">
+        <section id="login-panel" aria-labelledby="login-title">
+            <h1 id="login-title">Staff sign in</h1>
+            <form id="login">
+                <label>Username<input id="username" required autocomplete="username"></label>
+                <label>Staff password<input type="password" autocomplete="current-password" required
+                        id="password"></label>
+                <button>Sign in</button>
+            </form>
+        </section>
+        <p role="status" id="message"></p>
+        <div id="desk" hidden>
+            <button id="sidebar-backdrop" class="sidebar-backdrop" type="button" aria-label="Close navigation"
+                tabindex="-1" hidden></button>
+            <aside id="staff-sidebar" class="sidebar" aria-label="Staff navigation">
+                <div class="sidebar-header">
+                    <span class="sidebar-title">Workspace</span>
+                    <button id="sidebar-toggle" class="sidebar-toggle" type="button" aria-label="Collapse sidebar"
+                        aria-expanded="true" aria-controls="admin-nav" title="Collapse sidebar"><span
+                            class="collapse-icon" aria-hidden="true"></span></button>
+                    <button id="sidebar-close" class="sidebar-close" type="button" aria-label="Close navigation"
+                        title="Close navigation"><span class="close-icon" aria-hidden="true"></span></button>
+                </div>
+                <nav id="admin-nav" aria-label="Admin sections">
+                    <div class="nav-group"><span class="nav-group-label">Workspace</span><button type="button"
+                            data-view="overview" aria-current="page" aria-label="Overview" title="Overview"><span
+                                class="nav-icon nav-icon-overview" aria-hidden="true"></span><span
+                                class="nav-label">Overview</span></button></div>
+                    <div class="nav-group">
+                        <span class="nav-group-label">Operations</span>
+                        <button id="nav-bookings" type="button" data-view="bookings" aria-label="Bookings"
+                            title="Bookings"><span class="nav-icon nav-icon-bookings" aria-hidden="true"></span><span
+                                class="nav-label">Bookings</span><span id="pending-badge"
+                                class="nav-count pending-count" aria-hidden="true" hidden></span></button>
+                        <button type="button" data-view="schedule" aria-label="Bay schedule" title="Bay schedule"><span
+                                class="nav-icon nav-icon-schedule" aria-hidden="true"></span><span class="nav-label">Bay
+                                schedule</span></button>
+                    </div>
+                    <div class="nav-group">
+                        <span class="nav-group-label">Business</span>
+                        <button type="button" data-view="analytics" aria-label="Revenue analytics"
+                            title="Revenue analytics"><span class="nav-icon nav-icon-analytics"
+                                aria-hidden="true"></span><span class="nav-label">Revenue analytics</span></button>
+                        <button type="button" data-view="customers" aria-label="Customers" title="Customers"><span
+                                class="nav-icon nav-icon-customers" aria-hidden="true"></span><span
+                                class="nav-label">Customers</span></button>
+                    </div>
+                    <div class="nav-group">
+                        <span class="nav-group-label">Management</span>
+                        <button id="nav-whatsapp" type="button" data-view="notifications" aria-label="WhatsApp"
+                            title="WhatsApp"><span class="nav-icon nav-icon-chat" aria-hidden="true"></span><span
+                                class="nav-label">WhatsApp</span><span id="whatsapp-badge"
+                                class="nav-count attention-count" aria-hidden="true" hidden></span></button>
+                        <button type="button" data-view="settings" aria-label="Settings" title="Settings"><span
+                                class="nav-icon nav-icon-settings" aria-hidden="true"></span><span
+                                class="nav-label">Settings</span></button>
+                    </div>
+                </nav>
+                <div class="sidebar-footer" title="East Africa Time">
+                    <div class="sidebar-clock-icon" aria-hidden="true"><span></span></div>
+                    <div class="sidebar-clock-text"><span class="sidebar-clock-label">Kenya time (EAT)</span><time
+                            id="sidebar-clock">--:--</time></div>
+                    <span class="sidebar-timezone" aria-hidden="true">UTC+3</span>
+                </div>
+            </aside>
+            <div class="pages">
+                <section id="view-overview" class="view" aria-labelledby="overview-title">
+                    <div class="page-heading overview-heading">
+                        <div>
+                            <h1 id="overview-title">Overview</h1>
+                            <p id="overview-date" class="muted"></p>
+                        </div><button type="button" class="secondary" data-refresh>Refresh</button>
+                    </div>
+                    <div id="overview-metrics" class="summary-grid overview-metrics" aria-live="polite"></div>
+                    <div class="dashboard-grid">
+                        <section class="panel overview-chart-panel">
+                            <div class="panel-heading">
+                                <div>
+                                    <h2>Completed booking value</h2>
+                                    <p class="muted">Last 7 days by requested service date (KES estimates)</p>
+                                </div><button type="button" id="overview-analytics" class="link-button">View analytics
+                                    <span aria-hidden="true">›</span></button>
+                            </div>
+                            <div id="overview-chart" aria-live="polite"></div>
+                        </section>
+                        <section class="panel attention-panel">
+                            <div class="panel-heading">
+                                <div>
+                                    <h2>Needs attention</h2>
+                                    <p class="muted">Open operational tasks</p>
+                                </div>
+                            </div>
+                            <div id="overview-attention" aria-live="polite"></div>
+                        </section>
+                        <section class="panel upcoming-panel">
+                            <div class="panel-heading">
+                                <div>
+                                    <h2>Upcoming reservations</h2>
+                                    <p class="muted">Confirmed and in progress</p>
+                                </div><button type="button" id="overview-schedule" class="link-button">Open schedule
+                                    <span aria-hidden="true">›</span></button>
+                            </div>
+                            <div id="overview-upcoming" aria-live="polite"></div>
+                        </section>
+                        <section class="panel availability-panel">
+                            <div class="panel-heading">
+                                <div>
+                                    <h2>Today's bay availability</h2>
+                                    <p class="muted">Reserved time across configured bays</p>
+                                </div>
+                            </div>
+                            <div id="overview-availability" aria-live="polite"></div>
+                        </section>
+                    </div>
+                </section>
+                <section id="view-bookings" class="view" hidden aria-labelledby="booking-title">
+                    <div class="page-heading">
+                        <h1 id="booking-title">Booking requests</h1><button type="button" class="secondary"
+                            data-refresh>Refresh</button>
+                    </div>
+                    <section id="statistics" aria-labelledby="statistics-title">
+                        <h2 id="statistics-title">All-time booking statistics</h2>
+                        <div id="statistics-grid" aria-live="polite"></div>
+                    </section>
+                    <div id="history-filter" class="context-banner" hidden><span id="history-label"></span><button
+                            type="button" class="secondary small" id="clear-history">Clear filter</button></div>
+                    <form id="filters" class="toolbar">
+                        <label>Customer, phone or ID<input id="q" maxlength="100" placeholder="Search bookings"></label>
+                        <label>Requested date<input type="date" id="date"></label>
+                        <label>Status<select id="status">
+                                <option value="">All requests</option>
+                            </select></label><label>Vehicle<select id="booking-vehicle">
+                                <option value="">All vehicles</option>
+                                <option value="saloon">Saloon / hatchback</option>
+                                <option value="suv">SUV / pickup</option>
+                                <option value="van">Van / matatu</option>
+                                <option value="motorcycle">Motorcycle / Sport Bike</option>
+                            </select></label>
+                        <button>Search</button><button type="reset">Clear</button>
+                    </form>
+                    <div class="list-heading">
+                        <div>
+                            <h2>Booking directory</h2>
+                            <p class="muted" id="booking-result-count"></p>
+                        </div>
+                        <div class="segmented" role="group" aria-label="Booking layout"><button id="booking-table-mode"
+                                type="button" aria-pressed="true">Table</button><button id="booking-card-mode"
+                                type="button" aria-pressed="false">Cards</button></div>
+                    </div>
+                    <div id="booking-quick-filters" class="quick-filters" aria-label="Quick booking filters"></div>
+                    <div id="list" aria-live="polite"></div>
+                    <nav class="pagination" aria-label="Booking pages"><button id="prev">Previous</button><span
+                            id="page"></span><button id="next">Next</button></nav>
+                </section>
+                <section id="view-schedule" class="view" hidden aria-labelledby="schedule-title">
+                    <div class="page-heading">
+                        <h1 id="schedule-title">Car wash bay schedule</h1><button type="button" class="secondary"
+                            data-refresh>Refresh</button>
+                    </div>
+                    <form id="schedule-form" class="toolbar"><label>Schedule date<input id="schedule-date" type="date"
+                                required></label>
+                        <div class="date-controls"><button type="button" class="secondary" id="schedule-prev"
+                                aria-label="Previous day">&larr;</button><button type="button" class="secondary"
+                                id="schedule-today">Today</button><button type="button" class="secondary"
+                                id="schedule-next" aria-label="Next day">&rarr;</button></div><button>View
+                            schedule</button>
+                    </form>
+                    <div id="schedule-summary" class="summary-grid" aria-live="polite"></div>
+                    <section class="panel schedule-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h2>Daily bay calendar</h2>
+                                <p class="muted">07:00-17:00, Kenya time. Reservations are shown in their assigned bays.
+                                </p>
+                            </div><button type="button" class="secondary" id="schedule-bookings">View day
+                                bookings</button>
+                        </div>
+                        <div class="calendar-legend"><span><i class="legend-dot available-dot"></i>
+                                Unreserved</span><span><i class="legend-dot reserved-dot"></i> Confirmed</span><span><i
+                                    class="legend-dot progress-dot"></i> In progress</span><span><i
+                                    class="legend-dot now-dot"></i> Current time</span></div>
+                        <div id="schedule-list" aria-live="polite"></div>
+                    </section>
+                </section>
+                <section id="view-analytics" class="view" hidden aria-labelledby="analytics-title">
+                    <div class="page-heading">
+                        <h1 id="analytics-title">Revenue analytics</h1><label class="compact-field">Period<select
+                                id="analytics-days">
+                                <option value="7">Last 7 days</option>
+                                <option value="30" selected>Last 30 days</option>
+                                <option value="90">Last 90 days</option>
+                            </select></label>
+                    </div>
+                    <p class="muted intro">Estimated booking values by requested service date, not actual cash
+                        collected. Cancelled bookings are excluded.</p>
+                    <div id="analytics-summary" class="summary-grid analytics-summary" aria-live="polite"></div>
+                    <div class="analytics-layout">
+                        <section class="panel">
+                            <div class="panel-heading">
+                                <div>
+                                    <h2>Completed booking value</h2>
+                                    <p class="muted" id="chart-caption"></p>
+                                </div>
+                            </div>
+                            <div id="analytics-chart" aria-live="polite"></div>
+                        </section>
+                        <section class="panel">
+                            <div class="panel-heading">
+                                <div>
+                                    <h2>Popular services</h2>
+                                    <p class="muted">Packages and separately selected services in completed bookings.
+                                    </p>
+                                </div>
+                            </div>
+                            <div id="popular-items" aria-live="polite"></div>
+                        </section>
+                    </div>
+                    <section class="panel vehicle-revenue-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h2>Value by vehicle type</h2>
+                                <p class="muted">Completed and open booking estimates for the selected period.</p>
+                            </div>
+                        </div>
+                        <div id="vehicle-revenue" aria-live="polite"></div>
+                    </section>
+                </section>
+                <section id="view-customers" class="view" hidden aria-labelledby="customers-title">
+                    <div class="page-heading">
+                        <h1 id="customers-title">Customers</h1><button type="button" class="secondary"
+                            data-refresh>Refresh</button>
+                    </div>
+                    <form class="toolbar" id="customer-form"><label>Customer name or phone<input id="customer-q"
+                                maxlength="100" placeholder="Search customers"></label><button>Search</button><button
+                            type="reset">Clear</button></form>
+                    <section class="panel">
+                        <div class="panel-heading">
+                            <h2 id="customers-count">Customer directory</h2>
+                        </div>
+                        <div id="customer-list" aria-live="polite"></div>
+                    </section>
+                    <nav class="pagination" aria-label="Customer pages"><button
+                            id="customer-prev">Previous</button><span id="customer-page"></span><button
+                            id="customer-next">Next</button></nav>
+                </section>
+                <section id="view-notifications" class="view" hidden aria-labelledby="notifications-title">
+                    <div class="page-heading">
+                        <h1 id="notifications-title">WhatsApp notifications</h1><button type="button" class="secondary"
+                            data-refresh>Refresh</button>
+                    </div>
+                    <p class="muted intro">Completion messages for customers who opted in. API acceptance is not a
+                        delivery or read receipt.</p>
+                    <div id="notification-summary" class="summary-grid" aria-live="polite"></div>
+                    <form class="toolbar" id="notification-form"><label>Notification status<select
+                                id="notification-status">
+                                <option value="">All notifications</option>
+                                <option value="attention">Needs attention</option>
+                                <option value="accepted">Accepted by WhatsApp</option>
+                                <option value="failed">Failed</option>
+                                <option value="pending">Pending</option>
+                                <option value="sending">Sending</option>
+                                <option value="not_sent">Not sent</option>
+                            </select></label><button>Apply filter</button></form>
+                    <section class="panel">
+                        <div id="notification-list" aria-live="polite"></div>
+                    </section>
+                    <nav class="pagination" aria-label="Notification pages"><button
+                            id="notification-prev">Previous</button><span id="notification-page"></span><button
+                            id="notification-next">Next</button></nav>
+                </section>
+                <section id="view-settings" class="view" hidden aria-labelledby="settings-title">
+                    <div class="page-heading">
+                        <h1 id="settings-title">Settings &amp; pricing</h1>
+                    </div>
+                    <div id="settings" class="settings-layout">
+                        <section class="panel">
+                            <h2>Physical wash bays</h2>
+                            <p class="muted">Register a bay before assigning appointments.</p>
+                            <form id="bays" class="settings-form"><label>Bay number<input required type="number" min="1"
+                                        max="1000" id="bay"></label><button>Add bay</button></form>
+                            <div id="configured"></div>
+                        </section>
+                        <section class="panel pricing-panel">
+                            <div class="panel-heading">
+                                <div>
+                                    <h2>Price catalog</h2>
+                                    <p class="muted">Changes apply to new bookings only. Package discounts are whole
+                                        percentages.</p>
+                                </div><button id="settings-refresh" type="button" class="secondary">Refresh</button>
+                            </div>
+                            <div class="price-filters"><label>Find a rate<input id="rate-search"
+                                        placeholder="Service, package or vehicle"></label><label>Category<select
+                                        id="rate-category">
+                                        <option value="all">All rates</option>
+                                        <option value="service">Service prices</option>
+                                        <option value="package">Package discounts</option>
+                                    </select></label></div>
+                            <div id="rate-list" aria-live="polite"></div>
+                            <form id="rates" class="settings-form rate-editor"><label>Service or package<select
+                                        id="rate" required></select></label><label id="unit">Price<input type="number"
+                                        min="1" required id="amount"></label>
+                                <p id="rate-preview" class="muted"></p><button>Save rate</button>
+                            </form>
+                        </section>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+    <dialog id="detail-drawer" class="detail-drawer" aria-labelledby="detail-title">
+        <div class="drawer-heading">
+            <h2 id="detail-title">Details</h2><button type="button" id="detail-close" class="secondary"
+                aria-label="Close details">Close</button>
+        </div>
+        <p id="drawer-message" role="status" class="drawer-message" hidden></p>
+        <div id="detail-body" class="detail-body"></div>
+    </dialog>
 </body>
+
 </html>
